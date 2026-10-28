@@ -1,10 +1,9 @@
 import { apiFetch } from '../../api/http'
 import { useState, useEffect, useRef } from 'react'
-import { Home, Calendar, FolderOpen, MessageSquare, Mail, User, LogOut, Menu, Clock, Clock3, ArrowRight, ArrowLeft, Users, ClipboardList, AlertTriangle, FileText, FileBarChart, CalendarDays, Shield, PhoneCall, BookOpen, ChevronDown, Pin, ChevronRight } from 'lucide-react';
-import ChatScreen from '../../components/specific/ChatScreen';
+import { Home, Calendar, FolderOpen, Mail, User, LogOut, Menu, Clock, Clock3, ArrowRight, ArrowLeft, Users, ClipboardList, AlertTriangle, FileText, FileBarChart, CalendarDays, Shield, PhoneCall, BookOpen, ChevronDown, Pin, ChevronRight } from 'lucide-react';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from '../../api/events'
-import { fetchDashboardStats } from '../../api/chat'
+import { fetchDashboardStats } from '../../api/datos'
 import NotificationBell from '../../components/NotificationBell'
 
 import { eventBus } from '../../stores/eventBus'
@@ -32,7 +31,6 @@ const NAV_ITEMS = [
   { id: 'citaciones',   icon: PhoneCall,     label: 'Citaciones'      },
   { id: 'horarios',     icon: Clock,      label: 'Horarios'        },
   { id: 'calendario',   icon: CalendarDays,  label: 'Calendario'      },
-  { id: 'chat',         icon: MessageSquare, label: 'Chat'            },
   { id: 'perfil',       icon: User,          label: 'Perfil'          },
 ]
 
@@ -196,7 +194,6 @@ export default function JefePreceptoresDashboard({ onLogout, username, onOpenCal
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -240,10 +237,6 @@ export default function JefePreceptoresDashboard({ onLogout, username, onOpenCal
 
 
   const renderContent = () => {
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="jefe_preceptores" />;
-    }
-
     if (navActiva === 'perfil') {
       return <PerfilGenerico userRole="jefe_preceptores" />;
     }
@@ -512,9 +505,6 @@ export default function JefePreceptoresDashboard({ onLogout, username, onOpenCal
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
                       <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
             <NotificationBell />
                       <div className="sh-mobile-topbar-user">
                         <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -531,9 +521,6 @@ export default function JefePreceptoresDashboard({ onLogout, username, onOpenCal
             E.E.S.T. N°1 — Jefe de Preceptores
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
               <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

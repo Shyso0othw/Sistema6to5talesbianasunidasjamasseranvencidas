@@ -18,7 +18,6 @@ from django.db import connections
 from usuarios.models import *
 from usuarios.serializers import *
 from usuarios.ws_utils import *
-from usuarios.chat_network import can_chat, ROLES_EXCLUIDOS_CONTACTOS
 from usuarios.permissions import CanManageUsers
 
 
@@ -184,7 +183,7 @@ class ActivarCuentaView(APIView):
         return Response({'status': 'ok', 'cuenta_activa': True})
 
 class UsuariosListView(generics.ListAPIView):
-    """Lista todos los usuarios excepto el usuario actual (para chatear)"""
+    """Lista todos los usuarios excepto el usuario actual"""
     serializer_class = UsuarioSimpleSerializer
     permission_classes = [permissions.IsAuthenticated]
     
@@ -195,11 +194,6 @@ class UsuariosListView(generics.ListAPIView):
             id=self.request.user.id
         ).distinct().order_by('first_name', 'last_name', 'username')
 
-        # Los roles excluidos (p.ej. admin) no aparecen como contactos de chat
-        excluidos = [r for r in ROLES_EXCLUIDOS_CONTACTOS]
-        if excluidos:
-            qs = qs.exclude(perfil__rol__nombre__in=excluidos)
-
         search = self.request.query_params.get('search')
         if search:
             qs = qs.filter(
@@ -208,10 +202,5 @@ class UsuariosListView(generics.ListAPIView):
                 Q(username__icontains=search)
             )
 
-        qs = qs.prefetch_related('perfil__rol', 'perfil__roles')
-
-        # Solo contactos con los que el usuario actual puede chatear (red de chat)
-        ids = [u.id for u in qs if can_chat(self.request.user, u)]
-
-        return User.objects.filter(id__in=ids).order_by('first_name', 'last_name', 'username')
+        return qs.prefetch_related('perfil__rol', 'perfil__roles')
 

@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import { Home, Calendar, FolderOpen, CalendarDays, Mail, MessageSquare, User, LogOut, Menu, Clock, Clock3, Search, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Home, Calendar, FolderOpen, CalendarDays, Mail, User, LogOut, Menu, Clock, Clock3, Search, ChevronDown, ArrowLeft } from 'lucide-react';
 import '../../shared.css'
 import { getRoleLabel } from '../../utils/roleLabels'
 import NotificationBell from '../../components/NotificationBell'
 
 import { eventBus } from '../../stores/eventBus'
 import './eoedashboard.css'
-import ChatScreen from '../../components/specific/ChatScreen';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from "../../api/events";
 import PerfilGenerico from '../auth/PerfilGenerico';
@@ -21,7 +20,6 @@ const NAV_ITEMS = [
   { id: 'horarios',   icon: Clock,      label: 'Horarios'     },
   { id: 'cursos',     icon: FolderOpen,    label: 'Cursos'       },
   { id: 'calendario', icon: CalendarDays,  label: 'Calendario'   },
-  { id: 'chat',       icon: MessageSquare, label: 'Chat'         },
   { id: 'perfil',     icon: User,          label: 'Perfil'       },
 ]
 
@@ -93,7 +91,6 @@ export default function EOEDashboard({ onLogout, username, onOpenCalendar, initi
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -129,10 +126,6 @@ export default function EOEDashboard({ onLogout, username, onOpenCalendar, initi
 
 
   const renderContent = () => {
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="eoe" />;
-    }
-
     if (navActiva === 'perfil') {
       return <PerfilGenerico userRole="eoe" />;
     }
@@ -186,13 +179,6 @@ export default function EOEDashboard({ onLogout, username, onOpenCalendar, initi
             <div>
               <span className="sh-btn-action-label">Ver Calendario</span>
               <span className="sh-btn-action-desc">Agenda y próximos eventos</span>
-            </div>
-          </button>
-          <button className="sh-btn-action" onClick={() => handleNav('chat')}>
-            <div className="sh-btn-action-icon" style={{ background: '#f5f3ff', color: '#7c3aed' }}><MessageSquare size={20} /></div>
-            <div>
-              <span className="sh-btn-action-label">Chat General</span>
-              <span className="sh-btn-action-desc">Comunicación con el equipo</span>
             </div>
           </button>
         </div>
@@ -275,9 +261,6 @@ export default function EOEDashboard({ onLogout, username, onOpenCalendar, initi
             <img src="https://eestn1.com.ar/src/assets/img/logo.webp" className="sh-topbar-logo" alt="logo" />
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
             <NotificationBell />
         </div>
 
@@ -288,9 +271,6 @@ export default function EOEDashboard({ onLogout, username, onOpenCalendar, initi
             E.E.S.T. N°1 — EOE
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

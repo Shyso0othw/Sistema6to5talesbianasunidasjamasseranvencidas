@@ -36,7 +36,6 @@ class Perfil(models.Model):
 
 class Notificacion(models.Model):
     TIPOS = [
-        ('mensaje', 'Mensaje'),
         ('comunicado', 'Comunicado'),
         ('evento', 'Evento'),
         ('asistencia', 'Asistencia'),
@@ -66,7 +65,6 @@ class Notificacion(models.Model):
 
 class NotificacionPreferencia(models.Model):
     usuario = models.OneToOneField(User, on_delete=models.CASCADE, related_name='notificacion_preferencia')
-    notif_mensaje = models.BooleanField(default=True)
     notif_comunicado = models.BooleanField(default=True)
     notif_evento = models.BooleanField(default=True)
     notif_asistencia = models.BooleanField(default=True)

@@ -1,4 +1,4 @@
-/** Catalogs consume complete arrays; REST stays paginated. Chat uses its own cursor. */
+/** Catalogs consume complete arrays; REST stays paginated. */
 let refreshPending = null
 
 function tokenStore() {

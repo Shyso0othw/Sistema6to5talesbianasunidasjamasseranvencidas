@@ -4,11 +4,10 @@ import { apiFetch } from '../../api/http.js'
    Se importan los hooks de React, iconos de lucide-react y los archivos de estilos.
 */
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { Home, BookOpen, ClipboardCheck, Clock, Calendar, Mail, MessageSquare, User, LogOut, GraduationCap, ChevronDown, MapPin, Clock3, ArrowRight, CheckCircle2, Menu, CalendarDays, Pin, ChevronRight, Star, ArrowLeft } from 'lucide-react';
+import { Home, BookOpen, ClipboardCheck, Clock, Calendar, Mail, User, LogOut, GraduationCap, ChevronDown, MapPin, Clock3, ArrowRight, CheckCircle2, Menu, CalendarDays, Pin, ChevronRight, Star, ArrowLeft } from 'lucide-react';
 import '../../shared.css'
 import { getRoleLabel } from '../../utils/roleLabels'
 import './FamiliaDashboard.css'
-import ChatScreen from '../../components/specific/ChatScreen';
 import StudentSearch from '../../components/common/StudentSearch';
 import FamiliaNotas from './FamiliaNotas';
 import FamiliaHorarios from './FamiliaHorarios';
@@ -68,7 +67,6 @@ const NAV_ITEMS = [
   { id: 'asistencia',  label: 'Asistencia',       icon: ClipboardCheck },
   { id: 'horario',     label: 'Horario',          icon: Clock         },
   { id: 'eventos',     label: 'Calendario',       icon: CalendarDays   },
-  { id: 'chat',        label: 'Chat',             icon: MessageSquare },
   { id: 'perfil',      label: 'Perfil',           icon: User          },
 ]
 
@@ -260,7 +258,6 @@ export default function FamiliaDashboard({ onLogout, username, onOpenCalendar, i
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -294,10 +291,6 @@ export default function FamiliaDashboard({ onLogout, username, onOpenCalendar, i
   };
 
   const renderContent = () => {
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="familia" />;
-    }
-
     if (navActiva === 'notas') {
       return <FamiliaNotas estudiante={estudiante} />;
     }
@@ -573,9 +566,6 @@ export default function FamiliaDashboard({ onLogout, username, onOpenCalendar, i
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
           <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-              <MessageSquare size={20} />
-            </button>
             <NotificationBell />
             <div className="sh-mobile-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -590,9 +580,6 @@ export default function FamiliaDashboard({ onLogout, username, onOpenCalendar, i
             E.E.S.T. N°1 — Familia
           </div>
           <div className="sh-desktop-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-              <MessageSquare size={20} />
-            </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

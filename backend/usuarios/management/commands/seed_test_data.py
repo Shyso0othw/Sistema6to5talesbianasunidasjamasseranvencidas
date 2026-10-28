@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 from usuarios.models import (Rol, Perfil, Alumno, Docente, Preceptor, Familia,
     PersonalStaff, Curso, Materia, Horario, Nota, Asistencia, AsistenciaDiaria,
-    Comunicado, Evento, Libro, Prestamo, Notificacion, GrupoChat, Mensaje)
+    Comunicado, Evento, Libro, Prestamo, Notificacion)
 
 PASSWORD = 'Synthetic!Password-4921'  # DEVELOPMENT ONLY, public synthetic accounts.
 ROLES = ['admin','director','vicedirector','secretario','preceptor','profesor',
@@ -78,11 +78,6 @@ class Command(BaseCommand):
         ensure(Evento,titulo='[TEST] Evento general',creado_por=users['preceptor'],defaults={'fecha':today+timedelta(days=1),'hora_inicio':'10:00','hora_fin':'11:00','ciclo':'todos','lugar':'Biblioteca','descripcion':'Evento ficticio para editar.'})
         book=ensure(Libro,titulo='[TEST] Libro ficticio',autor='Autor ficticio',defaults={'copias':3,'disponibles':3,'editorial':'Prueba','anio':2026,'ubicacion':'A1'})
         ensure(Prestamo,libro=book,usuario=users['estudiante'],defaults={'fecha_prestamo':today,'fecha_entrega':today+timedelta(days=7),'estado':'Pendiente'})
-        group=ensure(GrupoChat,nombre='[TEST] Grupo de cuatro',creador=users['admin'])
-        group.miembros.add(users['admin'],users['director'],users['secretario'],users['preceptor'])
-        for i in range(205):
-            ensure(Mensaje,grupo=group,remitente=users['director'],contenido=f'[TEST] Historial {i+1:03d}')
-        ensure(Mensaje,remitente=users['preceptor'],destinatario=users['estudiante'],contenido='[TEST] Mensaje individual ficticio')
         for user in users.values():
             ensure(Notificacion,usuario=user,titulo='[TEST] Bienvenida ficticia',defaults={'tipo':'sistema','cuerpo':'Notificación de prueba de persistencia.'})
         for category, counter in counts.items():

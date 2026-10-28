@@ -9,7 +9,6 @@ import { Home, BookOpen, ClipboardCheck, Calendar, CalendarDays, Mail, MessageSq
 import "../../shared.css";
 import './Dashboard.css';
 import { fetchEvents } from "../../api/events";
-import ChatScreen from '../../components/specific/ChatScreen';
 import StudentSearch from '../../components/common/StudentSearch';
 import EstudianteNotas from './EstudianteNotas';
 import EstudianteHorarios from './EstudianteHorarios';
@@ -72,7 +71,6 @@ const NAV_ITEMS = [
   { id: "eventos",     icon: CalendarDays,   label: "Calendario"   },
   { id: "prestamos",   icon: BookOpen,       label: "Préstamos"   },
   { id: "comunicados", icon: Mail,            label: "Comunicados"  },
-  { id: "chat",        icon: MessageSquare,  label: "Chat"         },
   { id: "perfil",      icon: User,           label: "Perfil"       },
 ];
 
@@ -244,7 +242,6 @@ export default function Dashboard({ onLogout, username, onOpenCalendar, initialS
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setActiveNav?.('chat'); return }
       if (section === 'notas') { setActiveNav?.('notas'); return }
       if (section === 'asistencia') { setActiveNav?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -276,10 +273,6 @@ export default function Dashboard({ onLogout, username, onOpenCalendar, initialS
   };
 
   const renderContent = () => {
-    if (activeNav === 'chat') {
-      return <ChatScreen userRole="estudiante" />;
-    }
-
     if (activeNav === 'notas') {
       return <EstudianteNotas nombre={nombre} />;
     }
@@ -563,9 +556,6 @@ export default function Dashboard({ onLogout, username, onOpenCalendar, initialS
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
           <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setActiveNav("chat")} aria-label="Abrir chat">
-              <MessageSquare size={20} />
-            </button>
             <NotificationBell />
             <div className="sh-mobile-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -580,9 +570,6 @@ export default function Dashboard({ onLogout, username, onOpenCalendar, initialS
             E.E.S.T. N°1 — Estudiante
           </div>
           <div className="sh-desktop-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setActiveNav("chat")} aria-label="Abrir chat">
-              <MessageSquare size={20} />
-            </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

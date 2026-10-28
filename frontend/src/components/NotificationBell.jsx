@@ -1,6 +1,6 @@
 import { apiFetch } from '../api/http.js'
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Bell, Info, Calendar, Mail, MessageSquare, UserPlus, UserCheck, UserCog, ClipboardCheck, BookOpen, Users } from 'lucide-react'
+import { Bell, Info, Calendar, Mail, UserPlus, UserCheck, UserCog, ClipboardCheck, BookOpen, Users } from 'lucide-react'
 import { notificationStore } from '../stores/notificationStore'
 import { preferencesStore } from '../stores/preferencesStore'
 import { eventBus } from '../stores/eventBus'
@@ -14,7 +14,6 @@ function getNotificationIcon(tipo) {
   switch(tipo) {
     case 'evento': return <Calendar size={18} />;
     case 'comunicado': return <Mail size={18} />;
-    case 'mensaje': return <MessageSquare size={18} />;
     case 'alumno': return <UserPlus size={18} />;
     case 'preceptor': return <UserCog size={18} />;
     case 'docente': return <UserCheck size={18} />;
@@ -97,7 +96,6 @@ function sendBrowserNotification(titulo, cuerpo, tipo) {
 const NOTIF_SECTION_MAP = {
   evento: 'calendario',
   comunicado: 'comunicados',
-  mensaje: 'chat',
   alumno: 'agregar-alumno',
   preceptor: 'agregar-preceptor',
   docente: 'agregar-docente',

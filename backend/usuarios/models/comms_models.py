@@ -25,36 +25,6 @@ class Evento(models.Model):
     def __str__(self):
         return f"{self.titulo} ({self.fecha})"
 
-class GrupoChat(models.Model):
-    nombre = models.CharField(max_length=100)
-    creador = models.ForeignKey(User, on_delete=models.CASCADE, related_name='grupos_creados')
-    miembros = models.ManyToManyField(User, related_name='grupos_chat')
-    fecha_creacion = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        db_table = 'grupo_chat'
-        verbose_name_plural = 'Grupos de Chat'
-
-    def __str__(self):
-        return self.nombre
-
-class Mensaje(models.Model):
-    remitente = models.ForeignKey(User, on_delete=models.CASCADE, related_name='mensajes_enviados')
-    destinatario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='mensajes_recibidos', null=True, blank=True)
-    grupo = models.ForeignKey('GrupoChat', on_delete=models.CASCADE, related_name='mensajes', null=True, blank=True)
-    contenido = models.TextField()
-    leido = models.BooleanField(default=False)
-    fecha_creacion = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        db_table = 'mensaje'
-        verbose_name_plural = 'Mensajes'
-        ordering = ['fecha_creacion']
-
-    def __str__(self):
-        dest = self.destinatario.username if self.destinatario else f"Grupo {self.grupo.nombre}"
-        return f"{self.remitente.username} → {dest}: {self.contenido[:50]}"
-
 class Comunicado(models.Model):
     TIPO_DESTINATARIO = [
         ('Todos', 'Todos'),

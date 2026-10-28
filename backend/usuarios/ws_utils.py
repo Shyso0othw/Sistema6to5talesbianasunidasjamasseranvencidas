@@ -122,7 +122,6 @@ def crear_y_notificar(usuario, tipo, titulo, cuerpo='', remitente=None, metadata
             pendiente = True
         else:
             tipo_pref_map = {
-                'mensaje': 'notif_mensaje',
                 'comunicado': 'notif_comunicado',
                 'evento': 'notif_evento',
                 'asistencia': 'notif_asistencia',

@@ -6,7 +6,7 @@ from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 from usuarios.models import (Rol, Perfil, Alumno, Docente, Preceptor, Familia, PersonalStaff,
                              Curso, Materia, Nota, AsistenciaDiaria, Evento, Comunicado,
-                             Libro, Prestamo, GrupoChat, Mensaje, Notificacion)
+                             Libro, Prestamo, Notificacion)
 from usuarios.serializers import NotaSerializer
 
 
@@ -188,13 +188,6 @@ class HardeningTests(TestCase):
         loan.refresh_from_db()
         self.assertEqual(loan.estado,'Pendiente')
 
-    def test_chat_foreign_group(self):
-        self.actor('estudiante')
-        group=GrupoChat.objects.create(nombre='Ajeno',creador=self.users['preceptor'])
-        r=self.client.post('/api/chat/enviar/',{'grupo':group.pk,'destinatario':self.users['preceptor'].pk,'contenido':'Prueba'})
-        self.assertEqual(r.status_code,403)
-        self.assertFalse(Mensaje.objects.exists())
-
     def test_sensitive_apis_need_token(self):
         for path in ('/api/alumnos/','/api/notas/','/api/comunicados/','/api/perfil/'):
             with self.subTest(path=path): self.assertEqual(self.client.get(path).status_code,401)
@@ -296,22 +289,6 @@ class HardeningTests(TestCase):
         self.assertEqual((source.franja,occupied.franja),(1,3))
         self.assertFalse(Horario.objects.filter(curso=self.course,franja=2).exists())
         self.assertEqual(self.client.post(f'/api/horarios/{source.pk}/move/',{'dia':7,'franja':1}).status_code,400)
-
-    def test_group_history_cursor_over_200(self):
-        group=GrupoChat.objects.create(nombre='Grupo sintético',creador=self.users['admin'])
-        group.miembros.add(self.users['director'],self.users['secretario'])
-        Mensaje.objects.bulk_create([Mensaje(grupo=group,remitente=self.users['admin'],contenido=f'Fila {i}') for i in range(205)])
-        self.actor('director')
-        collected=[]; cursor=None
-        for _ in range(5):
-            params={'limit':50}
-            if cursor:params['before_id']=cursor
-            response=self.client.get(f'/api/chat/grupos/{group.pk}/',params)
-            self.assertEqual(response.status_code,200)
-            collected.extend(row['id'] for row in response.data)
-            cursor=min(row['id'] for row in response.data)
-        self.assertEqual(len(collected),205)
-        self.assertEqual(len(set(collected)),205)
 
     def test_push_rejects_internal_endpoint(self):
         self.actor('estudiante')

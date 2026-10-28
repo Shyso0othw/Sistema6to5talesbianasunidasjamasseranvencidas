@@ -7,10 +7,9 @@ import { Home, Users, Clock, User, LogOut, Menu, Mail, Clock3, Calendar, Calenda
 import '../../shared.css'
 import './JefeArea.css'
 import { getRoleLabel } from '../../utils/roleLabels'
-import ChatScreen from '../../components/specific/ChatScreen';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from '../../api/events'
-import { fetchComunicados, fetchDocentes } from '../../api/chat'
+import { fetchComunicados, fetchDocentes } from '../../api/datos'
 import NotificationBell from '../../components/NotificationBell'
 
 import { eventBus } from '../../stores/eventBus'
@@ -30,7 +29,6 @@ const NAV_ITEMS = [
   { id: 'docentes',    icon: Users,         label: 'Docentes'   },
   { id: 'horarios',    icon: Clock,         label: 'Horarios'   },
   { id: 'calendario',  icon: CalendarDays,  label: 'Calendario' },
-  { id: 'chat',        icon: MessageSquare, label: 'Chat'       },
   { id: 'perfil',      icon: User,          label: 'Perfil'     },
 ]
 
@@ -138,7 +136,6 @@ export default function JefeArea({ onLogout, username, onOpenCalendar, initialSe
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -173,10 +170,6 @@ export default function JefeArea({ onLogout, username, onOpenCalendar, initialSe
 
 
   const renderContent = () => {
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="jefe_area" />;
-    }
-
     if (navActiva === 'perfil') {
       return <PerfilGenerico userRole="jefe_area" />;
     }
@@ -391,9 +384,6 @@ export default function JefeArea({ onLogout, username, onOpenCalendar, initialSe
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
                       <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
             <NotificationBell />
                       <div className="sh-mobile-topbar-user">
                         <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -410,9 +400,6 @@ export default function JefeArea({ onLogout, username, onOpenCalendar, initialSe
             E.E.S.T. N°1 — Jefe de Área
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

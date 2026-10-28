@@ -3,14 +3,13 @@
    Se importan los hooks de React, iconos de lucide-react y los archivos de estilos.
 */
 import { useState, useEffect, useRef } from 'react'
-import { LayoutDashboard, Users, UserCheck, Clock, BookOpen, User, LogOut, Menu, Clock3, Calendar, CalendarDays, ChevronRight, ArrowLeft, ArrowRight, ShieldCheck, Activity, Mail, UserCog, GraduationCap, Briefcase, Edit3, ChevronDown, Pin, MessageSquare, Bell } from 'lucide-react';
+import { LayoutDashboard, Users, UserCheck, Clock, BookOpen, User, LogOut, Menu, Clock3, Calendar, CalendarDays, ChevronRight, ArrowLeft, ArrowRight, ShieldCheck, Activity, Mail, UserCog, GraduationCap, Briefcase, Edit3, ChevronDown, Pin, Bell } from 'lucide-react';
 import '../../shared.css'
 import { getRoleLabel } from '../../utils/roleLabels'
 import './SecretariaDireccion.css'
-import ChatScreen from '../../components/specific/ChatScreen';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from '../../api/events'
-import { fetchDashboardStats, fetchComunicados } from '../../api/chat'
+import { fetchDashboardStats, fetchComunicados } from '../../api/datos'
 
 import { eventBus } from '../../stores/eventBus'
 import NotificationBell from '../../components/NotificationBell'
@@ -44,7 +43,6 @@ const NAV_ITEMS = [
   { id: "asistencias-personal", icon: Calendar, label: "Asist. Personal" },
   { id: "horarios", icon: Clock, label: "Horarios" },
   { id: "materias", icon: BookOpen, label: "Materias" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
   { id: "actividad-reciente", icon: Activity, label: "Actividad reciente" },
   { id: "perfil", icon: User, label: "Perfil" },
 ];
@@ -138,7 +136,6 @@ export default function SecretariaDireccion({ onLogout, username, onOpenCalendar
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -173,10 +170,6 @@ export default function SecretariaDireccion({ onLogout, username, onOpenCalendar
 
 
   const renderContent = () => {
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="secretaria" />;
-    }
-
     if (navActiva === 'perfil') {
       return <PerfilGenerico userRole="secretaria" />;
     }
@@ -432,9 +425,6 @@ if (navActiva === "carga-notas") return <CargaNotas />;
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
                       <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
                       <NotificationBell />
                       <div className="sh-mobile-topbar-user">
                         <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -451,9 +441,6 @@ if (navActiva === "carga-notas") return <CargaNotas />;
             E.E.S.T. N°1 — Secretaría
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

@@ -19,7 +19,6 @@ from usuarios.audience import visible, receives
 from usuarios.access import ScopedDetailMixin
 from usuarios.serializers import *
 from usuarios.ws_utils import *
-from usuarios.chat_network import can_chat, can_chat_group
 from usuarios.permissions import (
     CanCreateEvent, CanEditEvent, CanDeleteEvent, CanManageComunicados,
     CanManageAcademic, CanManageHorarios, CanManageLibrary,
@@ -212,87 +211,6 @@ class ComunicadoDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return visible(self.request.user, Comunicado).order_by('-pk')
-
-class ConversacionView(APIView):
-    """Obtiene todos los mensajes entre dos usuarios"""
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get(self, request, usuario_id):
-        from usuarios.chat_history import page_messages
-        contact = get_object_or_404(User, pk=usuario_id, is_active=True)
-        if not can_chat(request.user, contact):
-            raise PermissionDenied('No puede acceder a esta conversación.')
-        qs = Mensaje.objects.filter(grupo__isnull=True).filter(Q(remitente=request.user, destinatario=contact)|Q(remitente=contact,destinatario=request.user))
-        rows, more = page_messages(qs, request.query_params)
-        return Response(rows, headers={'X-Has-More': str(more).lower()})
-
-class EnviarMensajeView(generics.CreateAPIView):
-    """Crear/enviar un mensaje"""
-    serializer_class = MensajeSerializer
-    permission_classes = [permissions.IsAuthenticated]
-
-    def perform_create(self, serializer):
-        serializer.save(remitente=self.request.user)
-
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        grupo = serializer.validated_data.get('grupo')
-        destinatario = serializer.validated_data.get('destinatario')
-        if grupo:
-            if destinatario or not (grupo.creador_id == request.user.pk or grupo.miembros.filter(pk=request.user.pk).exists()):
-                raise PermissionDenied('Grupo no autorizado o destino ambiguo.')
-        elif not destinatario or not destinatario.is_active or not can_chat(request.user, destinatario):
-            raise PermissionDenied('Destinatario no autorizado.')
-        self.perform_create(serializer)
-        ids = set(grupo.miembros.values_list('pk', flat=True)) | {grupo.creador_id} if grupo else {destinatario.pk}
-        for user_id in ids | {request.user.pk}:
-            notify_group(f'user_{user_id}', {'type': 'chat.message', 'message': serializer.data})
-        return Response(serializer.data, status=201)
-
-class GrupoChatListCreateView(generics.ListCreateAPIView):
-    """Listar y crear grupos de chat"""
-    serializer_class = GrupoChatSerializer
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get_queryset(self):
-        user = self.request.user
-        return GrupoChat.objects.filter(
-            Q(creador=user) | Q(miembros=user)
-        ).distinct().order_by('-fecha_creacion')
-
-    def perform_create(self, serializer):
-        user = self.request.user
-        try:
-            perfil = user.perfil
-            user_roles = perfil.get_all_roles()
-        except Exception:
-            user_roles = []
-
-        allowed_creation_roles = {'admin', 'jefe_area', 'jefe_departamento', 'jefe_preceptores'}
-
-        if not any(role in allowed_creation_roles for role in user_roles):
-            raise PermissionDenied('No estás autorizado para crear grupos de chat.')
-
-        # Red de chat: un grupo no puede romper las restricciones de la red.
-        # El creador debe poder chatear con cada miembro; los miembros entre sí (mutuo).
-        miembros = list(serializer.validated_data.get('miembros', []))
-        if not can_chat_group(user, miembros):
-            raise PermissionDenied('No se puede crear el grupo: algunos integrantes no pueden chatear entre sí según la red de chat.')
-
-        serializer.save(creador=user)
-
-class GrupoConversacionView(APIView):
-    """Obtiene los mensajes de un grupo de chat"""
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get(self, request, grupo_id):
-        from usuarios.chat_history import page_messages
-        grupo = get_object_or_404(GrupoChat, pk=grupo_id)
-        if grupo.creador_id != request.user.pk and not grupo.miembros.filter(pk=request.user.pk).exists():
-            raise PermissionDenied('No pertenece a este grupo.')
-        rows, more = page_messages(Mensaje.objects.filter(grupo=grupo), request.query_params)
-        return Response(rows, headers={'X-Has-More': str(more).lower()})
 
 class NotificacionListView(generics.ListAPIView):
     """Lista las notificaciones del usuario autenticado"""

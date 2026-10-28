@@ -342,7 +342,6 @@ function Comunicados({
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { onNav?.('chat'); return }
       if (section === 'notas') { onNav?.('notas'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
         onNav?.(section)
@@ -648,9 +647,6 @@ function Comunicados({
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
           <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => onNav('chat')} aria-label="Abrir chat">
-              <MessageSquare size={20} />
-            </button>
             <NotificationBell />
             <div className="sh-mobile-topbar-user">
               <div className="sh-user-avatar">{username.charAt(0).toUpperCase()}</div>
@@ -665,9 +661,6 @@ function Comunicados({
             E.E.S.T. N°1 — Comunicados
           </div>
           <div className="sh-desktop-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => onNav('chat')} aria-label="Abrir chat">
-              <MessageSquare size={20} />
-            </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{username.charAt(0).toUpperCase()}</div>

@@ -12,7 +12,6 @@ export function useWebSocket(path, options = {}) {
     if (!enabled) return
     let stopped = false, attempts = 0, retry, heartbeat
     const storage = localStorage.getItem('token') ? localStorage : sessionStorage
-    const cursorKey = `last_message_id:${storage.getItem('user_id') || storage.getItem('nombre') || 'session'}`
     function connect() {
       clearTimeout(retry)
       clearInterval(heartbeat)
@@ -23,7 +22,6 @@ export function useWebSocket(path, options = {}) {
       const url = new URL(`${WS_BASE}${path}`, window.location.origin)
       url.protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
       url.searchParams.set('token', token)
-      if (path.startsWith('/chat')) url.searchParams.set('last_message_id', storage.getItem(cursorKey) || '0')
       const ws = new WebSocket(url)
       socket.current = ws
       ws.onopen = () => {
@@ -37,7 +35,6 @@ export function useWebSocket(path, options = {}) {
         if (stopped || socket.current !== ws) return
         try {
           const data = JSON.parse(event.data)
-          if (path.startsWith('/chat') && data.message?.id > Number(storage.getItem(cursorKey) || 0)) storage.setItem(cursorKey, String(data.message.id))
           callbacks.current.onMessage?.(data)
         } catch (error) { callbacks.current.onError?.(error) }
       }

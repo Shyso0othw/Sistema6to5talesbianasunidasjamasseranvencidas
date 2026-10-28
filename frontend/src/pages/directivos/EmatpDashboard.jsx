@@ -1,10 +1,9 @@
 import { getFranjas } from '../../utils/horarioUtils'
 import { apiFetch } from '../../api/http.js'
 import { useState, useEffect, useRef } from "react";
-import { Home, Clock, BookOpen, User, Mail, LogOut, Calendar, CalendarDays, GraduationCap, Megaphone, Menu, ArrowLeft, FolderOpen, Clock3, ChevronDown, Pin, Star, ChevronRight, MessageSquare } from "lucide-react";
+import { Home, Clock, BookOpen, User, Mail, LogOut, Calendar, CalendarDays, GraduationCap, Megaphone, Menu, ArrowLeft, FolderOpen, Clock3, ChevronDown, Pin, Star, ChevronRight } from "lucide-react";
 import "../../shared.css";
 import './EmatpDashboard.css';
-import ChatScreen from '../../components/specific/ChatScreen';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from "../../api/events";
 
@@ -160,7 +159,6 @@ export default function EmatpDashboard({
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -184,7 +182,6 @@ export default function EmatpDashboard({
     { id: 'calendario', icon: CalendarDays, label: 'Calendario' },
     { id: 'horarios', icon: Clock, label: 'Horarios' },
     { id: 'cursos', icon: FolderOpen, label: 'Cursos' },
-    { id: 'chat', icon: MessageSquare, label: 'Chat' },
     { id: 'perfil', icon: User, label: 'Perfil' },
   ];
 
@@ -204,10 +201,6 @@ export default function EmatpDashboard({
 
 
   const renderContent = () => {
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="ematp" />;
-    }
-
     if (navActiva === "calendario") {
       return (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999, background: 'var(--sh-bg)' }}>
@@ -497,9 +490,6 @@ export default function EmatpDashboard({
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
                       <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
             <NotificationBell />
                       <div className="sh-mobile-topbar-user">
                         <div className="sh-user-avatar">{nombreMostrar[0].toUpperCase()}</div>
@@ -515,9 +505,6 @@ export default function EmatpDashboard({
             E.E.S.T. N°1 — EMATP
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombreMostrar.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}</div>

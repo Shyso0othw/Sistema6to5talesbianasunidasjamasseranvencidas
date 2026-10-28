@@ -1,11 +1,10 @@
 import './jefededepartamento.css'
 import '../../shared.css'
 import { useState, useEffect, useRef } from 'react'
-import { Home, Users, Calendar, CalendarDays, Clock, Clock3, BookOpen, MessageSquare, User, LogOut, Menu, ArrowRight, ArrowLeft, Mail, ChevronDown, ChevronRight, Pin, Star } from 'lucide-react';
-import ChatScreen from '../../components/specific/ChatScreen';
+import { Home, Users, Calendar, CalendarDays, Clock, Clock3, BookOpen, User, LogOut, Menu, ArrowRight, ArrowLeft, Mail, ChevronDown, ChevronRight, Pin, Star } from 'lucide-react';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from "../../api/events";
-import { fetchDashboardStats, fetchDocentes, fetchMaterias } from "../../api/chat";
+import { fetchDashboardStats, fetchDocentes, fetchMaterias } from "../../api/datos";
 import NotificationBell from '../../components/NotificationBell'
 
 import { eventBus } from '../../stores/eventBus'
@@ -25,7 +24,6 @@ const NAV_ITEMS = [
   { id: 'horarios',    icon: Clock,       label: 'Horarios'     },
   { id: 'calendario',  icon: CalendarDays,   label: 'Calendario'   },
   { id: 'materias',    icon: BookOpen,       label: 'Materias'     },
-  { id: 'chat',        icon: MessageSquare,  label: 'Chat'         },
   { id: 'perfil',      icon: User,           label: 'Perfil'       },
 ]
 
@@ -118,7 +116,6 @@ export default function JefeDepartamento({ onLogout, username, onOpenCalendar, i
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -153,10 +150,6 @@ export default function JefeDepartamento({ onLogout, username, onOpenCalendar, i
 
 
   const renderContent = () => {
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="jefe_departamento" />;
-    }
-
     if (navActiva === 'perfil') {
       return <PerfilGenerico userRole="jefe_departamento" />;
     }
@@ -388,9 +381,6 @@ export default function JefeDepartamento({ onLogout, username, onOpenCalendar, i
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
                       <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
             <NotificationBell />
                       <div className="sh-mobile-topbar-user">
                         <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -407,9 +397,6 @@ export default function JefeDepartamento({ onLogout, username, onOpenCalendar, i
             E.E.S.T. N°1 — Jefe de Depto.
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

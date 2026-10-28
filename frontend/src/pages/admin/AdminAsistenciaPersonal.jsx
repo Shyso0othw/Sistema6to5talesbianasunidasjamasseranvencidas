@@ -5,7 +5,7 @@ import '../../shared.css'
 import './AdminDashboard.css'
 import '../estudiante/EstudianteModule.css'
 
-import { fetchContactos } from '../../api/chat'
+import { fetchUsuarios } from '../../api/datos'
 import { API_BASE } from '../../config'
 
 const getToken = () => localStorage.getItem('token') || sessionStorage.getItem('token') || ''
@@ -30,7 +30,7 @@ export default function AdminAsistenciaPersonal() {
   const [personalDb, setPersonalDb] = useState([])
 
   useEffect(() => {
-    fetchContactos(getToken())
+    fetchUsuarios(getToken())
       .then(data => {
         const staff = data.filter(u => !['estudiante', 'familia'].includes(u.rol))
         setPersonalDb(staff)

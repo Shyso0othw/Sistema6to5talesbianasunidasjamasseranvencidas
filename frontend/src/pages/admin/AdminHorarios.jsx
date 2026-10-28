@@ -43,6 +43,7 @@ export default function AdminHorarios() {
   const [horarios, setHorarios] = useState([])
   const [cursos, setCursos] = useState([])
   const [materias, setMaterias] = useState([])
+  const [aulas, setAulas] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [filtroCurso, setFiltroCurso] = useState('')
@@ -57,10 +58,12 @@ export default function AdminHorarios() {
       apiFetch(`${API_BASE}/horarios/`, { headers: authHeaders() }).then(r => r.json()),
       apiFetch(`${API_BASE}/cursos/`, { headers: authHeaders() }).then(r => r.json()),
       apiFetch(`${API_BASE}/materias/`, { headers: authHeaders() }).then(r => r.json()),
+      apiFetch(`${API_BASE}/aulas/`, { headers: authHeaders() }).then(r => r.json()),
     ])
-      .then(([horariosData, cursosData, materiasData]) => {
+      .then(([horariosData, cursosData, materiasData, aulasData]) => {
         setCursos(cursosData)
         setMaterias(materiasData)
+        setAulas(aulasData)
 
         const cmap = {}
         cursosData.forEach(c => { cmap[c.id] = c })
@@ -316,7 +319,10 @@ export default function AdminHorarios() {
               </div>
               <div style={{ flex: 1, minWidth: 100 }}>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#555', marginBottom: 4 }}>Aula</label>
-                <input value={form.aula} onChange={e => setForm({ ...form, aula: e.target.value })} placeholder="Ej: 101" style={inputStyle} />
+                <select value={form.aula} onChange={e => setForm({ ...form, aula: e.target.value })} style={inputStyle}>
+                  <option value="">Seleccionar aula</option>
+                  {aulas.map(a => <option key={a.id} value={a.nombre}>{a.nombre}</option>)}
+                </select>
               </div>
               <div style={{ flex: 1, minWidth: 120 }}>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#555', marginBottom: 4 }}>Profesor</label>

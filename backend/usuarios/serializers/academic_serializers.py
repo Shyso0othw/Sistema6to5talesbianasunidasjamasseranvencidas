@@ -22,6 +22,11 @@ class MateriaSerializer(serializers.ModelSerializer):
         model = Materia
         fields = '__all__'
 
+class AulaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Aula
+        fields = ['id', 'nombre', 'capacidad', 'tipo']
+
 class HorarioSerializer(serializers.ModelSerializer):
     curso_nombre = serializers.SerializerMethodField()
     materia_nombre = serializers.CharField(source='materia.nombre', read_only=True)

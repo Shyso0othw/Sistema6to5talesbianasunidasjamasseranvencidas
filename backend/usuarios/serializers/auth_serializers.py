@@ -11,14 +11,13 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField()
 
 class UsuarioSimpleSerializer(serializers.ModelSerializer):
-    """Serializer simplificado para listar usuarios para chat"""
+    """Serializer simplificado para listar usuarios"""
     nombre_completo = serializers.SerializerMethodField()
-    ultimo_mensaje = serializers.SerializerMethodField()
     rol = serializers.SerializerMethodField()
     
     class Meta:
         model = User
-        fields = ['id', 'username', 'first_name', 'last_name', 'nombre_completo', 'ultimo_mensaje', 'rol']
+        fields = ['id', 'username', 'first_name', 'last_name', 'nombre_completo', 'rol']
     
     def get_nombre_completo(self, obj):
         return obj.get_full_name() or obj.username
@@ -28,22 +27,6 @@ class UsuarioSimpleSerializer(serializers.ModelSerializer):
             return obj.perfil.rol.nombre
         except Exception:
             return ''
-    
-    def get_ultimo_mensaje(self, obj):
-        request = self.context.get('request')
-        if not request:
-            return None
-        user = request.user
-        ultimo = Mensaje.objects.filter(
-            Q(remitente=user, destinatario=obj) | Q(remitente=obj, destinatario=user)
-        ).order_by('-fecha_creacion').first()
-        if not ultimo:
-            return None
-        return {
-            'contenido': ultimo.contenido,
-            'fecha_creacion': ultimo.fecha_creacion.isoformat(),
-            'remitente_id': ultimo.remitente_id,
-        }
 
 class PerfilUsuarioSerializer(serializers.ModelSerializer):
     nombre_completo = serializers.SerializerMethodField()
@@ -204,7 +187,6 @@ class NotificacionSerializer(serializers.ModelSerializer):
             if not pref.cuenta_activa:
                 return True
             tipo_map = {
-                'mensaje': 'notif_mensaje',
                 'comunicado': 'notif_comunicado',
                 'evento': 'notif_evento',
                 'asistencia': 'notif_asistencia',
@@ -223,7 +205,7 @@ class NotificacionPreferenciaSerializer(serializers.ModelSerializer):
     class Meta:
         model = NotificacionPreferencia
         fields = [
-            'notif_mensaje', 'notif_comunicado', 'notif_evento',
+            'notif_comunicado', 'notif_evento',
             'notif_asistencia', 'notif_notas', 'notif_alumno',
             'notif_preceptor', 'cuenta_activa',
         ]

@@ -4,7 +4,7 @@
   Recibe props: onLogout, username, navItems, activeNav, onNav, rolLabel
 */
 import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Menu, X, Star, Pin, ChevronDown, ChevronUp, LogOut, MessageSquare, Edit2, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Menu, X, Star, Pin, ChevronDown, ChevronUp, LogOut, Edit2, Trash2 } from "lucide-react";
 import { getRoleLabel } from '../../utils/roleLabels';
 import "../../shared.css";
 import '../../components/specific/CalendarioVisualizer.css';
@@ -129,7 +129,6 @@ export function CalendarioBase({
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { onNav?.('chat'); return }
       if (section === 'notas') { onNav?.('notas'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
         onNav?.(section)
@@ -262,9 +261,6 @@ export function CalendarioBase({
             <span className="cal-topbar-name">EEST N°1</span>
           </div>
           <div className="cal-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => onNav && onNav('chat')}>
-              <MessageSquare size={18} />
-            </button>
             <NotificationBell />
             <div className="sh-mobile-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -279,12 +275,6 @@ export function CalendarioBase({
             E.E.S.T. N°1
           </div>
           <div className="sh-desktop-topbar-actions">
-            <button
-              className="sh-desktop-topbar-notif"
-              onClick={() => onNav && onNav('chat')}
-            >
-              <MessageSquare size={20} />
-            </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

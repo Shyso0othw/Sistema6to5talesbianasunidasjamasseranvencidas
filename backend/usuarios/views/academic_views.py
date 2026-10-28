@@ -165,6 +165,11 @@ class MateriaDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         return Materia.objects.filter(curso__in=visible_courses(self.request.user)).order_by('nombre', 'pk')
 
+class AulaListView(generics.ListAPIView):
+    queryset = Aula.objects.all()
+    serializer_class = AulaSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
 class HorarioListCreateView(generics.ListCreateAPIView):
     queryset = Horario.objects.select_related('curso', 'materia').all().order_by('dia', 'franja')
     serializer_class = HorarioSerializer

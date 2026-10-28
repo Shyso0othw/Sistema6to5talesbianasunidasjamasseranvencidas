@@ -8,10 +8,9 @@ import { Home, ClipboardCheck, BookOpen, FolderOpen, Mail, Calendar, CalendarDay
 import '../../shared.css'
 import { getRoleLabel } from '../../utils/roleLabels'
 import './DocentesDashboard.css'
-import ChatScreen from '../../components/specific/ChatScreen';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from "../../api/events";
-import { fetchPerfil, fetchHorarios, fetchComunicados } from "../../api/chat";
+import { fetchPerfil, fetchHorarios, fetchComunicados } from "../../api/datos";
 
 import { eventBus } from '../../stores/eventBus'
 import NotificationBell from '../../components/NotificationBell'
@@ -37,7 +36,6 @@ const NAV_ITEMS = [
   { id: 'mis-cursos',  icon: FolderOpen,     label: 'Mis Cursos'   },
   { id: 'prestamos',   icon: BookOpen,       label: 'Préstamos'   },
   { id: 'eventos',     icon: CalendarDays,       label: 'Calendario'   },
-  { id: 'chat',        icon: MessageSquare,  label: 'Chat'         },
   { id: 'perfil',      icon: User,           label: 'Perfil'       },
 ]
 
@@ -214,7 +212,6 @@ export default function DocentesDashboard({ onLogout, username, onOpenCalendar, 
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -258,10 +255,6 @@ export default function DocentesDashboard({ onLogout, username, onOpenCalendar, 
 
 
   const renderContent = () => {
-    if (navActiva === "chat" || navActiva === "comunicados") {
-      return <ChatScreen userRole="profesor" />;
-    }
-
     if (navActiva === 'perfil') {
       return <PerfilGenerico userRole="profesor" />;
     }
@@ -491,9 +484,6 @@ export default function DocentesDashboard({ onLogout, username, onOpenCalendar, 
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
                       <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
                       <NotificationBell />
                       <div className="sh-mobile-topbar-user">
                         <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -509,9 +499,6 @@ export default function DocentesDashboard({ onLogout, username, onOpenCalendar, 
             E.E.S.T. N°1 — Docente
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
               <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

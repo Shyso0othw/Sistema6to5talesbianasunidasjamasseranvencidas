@@ -146,7 +146,7 @@ export default function EstudiantePerfil({
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const KEY_MAP = { asistencia: 'notif_asistencia', notas: 'notif_notas', comunicados: 'notif_comunicado', eventos: 'notif_evento', mensajes: 'notif_mensaje' }
+  const KEY_MAP = { asistencia: 'notif_asistencia', notas: 'notif_notas', comunicados: 'notif_comunicado', eventos: 'notif_evento' }
   const [notifPrefs, setNotifPrefs] = useState(null)
 
   const loadNotifPrefs = () => {
@@ -362,7 +362,6 @@ export default function EstudiantePerfil({
               { key: 'notas', label: 'Calificaciones', icon: Info, desc: 'Nuevas notas cargadas' },
               { key: 'comunicados', label: 'Comunicados', icon: MessageSquare, desc: 'Comunicados institucionales' },
               { key: 'eventos', label: 'Eventos', icon: Bell, desc: 'Recordatorios de eventos' },
-              { key: 'mensajes', label: 'Mensajes', icon: MessageSquare, desc: 'Notificaciones de chat' },
             ].map(({ key, label, icon: Icon, desc }) => (
               <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--gray-100)', opacity: notifSilenced ? 0.5 : 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

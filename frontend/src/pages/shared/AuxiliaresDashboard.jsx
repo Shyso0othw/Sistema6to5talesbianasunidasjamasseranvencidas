@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Home, Calendar, FolderOpen, MessageSquare, Mail, User, LogOut, Menu, Clock, Clock3, ArrowRight, CalendarDays, Pin, Star, ChevronRight, ChevronDown, ArrowLeft } from 'lucide-react';
-import ChatScreen from '../../components/specific/ChatScreen';
+import { Home, Calendar, FolderOpen, Mail, User, LogOut, Menu, Clock, Clock3, ArrowRight, CalendarDays, Pin, Star, ChevronRight, ChevronDown, ArrowLeft } from 'lucide-react';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from '../../api/events'
 
@@ -22,7 +21,6 @@ const NAV_ITEMS = [
   { id: 'horarios',    icon: Clock,      label: 'Horarios'   },
   { id: 'calendario',  icon: CalendarDays,  label: 'Calendario' },
   { id: 'cursos',      icon: FolderOpen,    label: 'Cursos'     },
-  { id: 'chat',        icon: MessageSquare, label: 'Chat'       },
   { id: 'perfil',      icon: User,          label: 'Perfil'     },
 ]
 
@@ -44,12 +42,6 @@ const ACCESOS = [
     icon: FolderOpen,
     titulo: 'Ver cursos',
     desc: 'Información de cursos activos',
-  },
-  {
-    id: 'chat',
-    icon: MessageSquare,
-    titulo: 'Chat General',
-    desc: 'Comunicación con preceptoras',
   },
 ]
 
@@ -119,7 +111,6 @@ export default function AuxiliaresDashboard({ onLogout, username, onOpenCalendar
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -154,10 +145,6 @@ export default function AuxiliaresDashboard({ onLogout, username, onOpenCalendar
 
 
   const renderContent = () => {
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="auxiliar" />;
-    }
-
     if (navActiva === 'perfil') {
       return <PerfilGenerico userRole="auxiliar" />;
     }
@@ -354,9 +341,6 @@ export default function AuxiliaresDashboard({ onLogout, username, onOpenCalendar
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
                       <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
                       <NotificationBell />
                       <div className="sh-mobile-topbar-user">
                         <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -373,9 +357,6 @@ export default function AuxiliaresDashboard({ onLogout, username, onOpenCalendar
             E.E.S.T. N°1 — Auxiliar
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
               <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

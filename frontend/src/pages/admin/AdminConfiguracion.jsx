@@ -12,7 +12,6 @@ function getToken() {
 }
 
 const FIELDS = [
-  { key: 'notif_mensaje', label: 'Mensajes del chat' },
   { key: 'notif_comunicado', label: 'Comunicados institucionales' },
   { key: 'notif_evento', label: 'Eventos del calendario' },
   { key: 'notif_asistencia', label: 'Notificaciones de asistencia' },

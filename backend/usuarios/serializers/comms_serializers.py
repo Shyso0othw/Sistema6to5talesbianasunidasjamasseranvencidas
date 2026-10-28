@@ -6,63 +6,6 @@ from django.utils import timezone
 from usuarios.models import *
 from .auth_serializers import UsuarioSimpleSerializer
 
-class MensajeSerializer(serializers.ModelSerializer):
-    grupo_id = serializers.IntegerField(read_only=True)
-    grupo_nombre = serializers.CharField(source='grupo.nombre', read_only=True, allow_null=True)
-    remitente_username = serializers.CharField(source='remitente.username', read_only=True)
-    remitente_nombre = serializers.SerializerMethodField()
-    destinatario_username = serializers.CharField(source='destinatario.username', read_only=True, allow_null=True)
-    destinatario_nombre = serializers.SerializerMethodField()
-    
-    class Meta:
-        model = Mensaje
-        fields = [
-            'id',
-            'remitente',
-            'remitente_username',
-            'remitente_nombre',
-            'destinatario',
-            'destinatario_username',
-            'destinatario_nombre',
-            'grupo', 'grupo_id', 'grupo_nombre',
-            'contenido',
-            'leido',
-            'fecha_creacion',
-        ]
-        read_only_fields = ['id', 'leido', 'remitente', 'fecha_creacion', 'remitente_username', 'remitente_nombre', 'destinatario_username', 'destinatario_nombre']
-    
-    def get_remitente_nombre(self, obj):
-        return obj.remitente.get_full_name() or obj.remitente.username
-    
-    def get_destinatario_nombre(self, obj):
-        if obj.destinatario:
-            return obj.destinatario.get_full_name() or obj.destinatario.username
-        return None
-
-class GrupoChatSerializer(serializers.ModelSerializer):
-    miembros_detalle = UsuarioSimpleSerializer(source='miembros', many=True, read_only=True)
-    creador_nombre = serializers.SerializerMethodField()
-    ultimo_mensaje = serializers.SerializerMethodField()
-
-    class Meta:
-        model = GrupoChat
-        fields = ['id', 'nombre', 'creador', 'creador_nombre', 'miembros', 'miembros_detalle', 'ultimo_mensaje', 'fecha_creacion']
-        read_only_fields = ['id', 'creador', 'fecha_creacion']
-
-    def get_creador_nombre(self, obj):
-        return obj.creador.get_full_name() or obj.creador.username
-
-    def get_ultimo_mensaje(self, obj):
-        ultimo = obj.mensajes.order_by('-fecha_creacion').first()
-        if not ultimo:
-            return None
-        return {
-            'contenido': ultimo.contenido,
-            'fecha_creacion': ultimo.fecha_creacion.isoformat(),
-            'remitente_id': ultimo.remitente_id,
-            'remitente_nombre': ultimo.remitente.get_full_name() or ultimo.remitente.username,
-        }
-
 class EventoSerializer(serializers.ModelSerializer):
     hora_inicio = serializers.TimeField(required=False, allow_null=True)
     hora_fin = serializers.TimeField(required=False, allow_null=True)

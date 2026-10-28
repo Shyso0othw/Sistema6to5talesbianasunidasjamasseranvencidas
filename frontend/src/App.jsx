@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { useNotifications } from './hooks/useNotifications'
 import { notificationStore } from './stores/notificationStore'
 import { eventBus } from './stores/eventBus'
-import { Home, BookOpen, Book, ClipboardCheck, CalendarDays, ClipboardList, MessageSquare, User, LayoutDashboard, Users, Clock, FileBarChart, Bell, FolderOpen, PhoneCall, BarChart3, History, Bookmark, GraduationCap, UserCheck, UserCog, Briefcase, Activity, Settings, UserPlus, Mail } from "lucide-react";
+import { Home, BookOpen, Book, ClipboardCheck, CalendarDays, ClipboardList, User, LayoutDashboard, Users, Clock, FileBarChart, Bell, FolderOpen, PhoneCall, BarChart3, History, Bookmark, GraduationCap, UserCheck, UserCog, Briefcase, Activity, Settings, UserPlus, Mail } from "lucide-react";
 
 import Login from "./pages/auth/Login"
 import Dashboard from "./pages/estudiante/Dashboard"
@@ -38,8 +38,7 @@ const NAV_ESTUDIANTE = [
   { id: "horario", icon: Clock, label: "Horario" },
   { id: "eventos", icon: CalendarDays, label: "Calendario" },
   { id: "prestamos", icon: BookOpen, label: "Préstamos" },
-  { id: "comunicados", icon: Mail, label: "Comunicados" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "comunicados", icon: Mail, label: "Comunicados" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 
@@ -49,8 +48,7 @@ const NAV_PRECEPTOR = [
   { id: "asistencia", icon: ClipboardCheck, label: "Asistencia" },
   { id: "carga-notas", icon: BookOpen, label: "Carga Notas" },
   { id: "horarios", icon: Clock, label: "Horarios" },
-  { id: "eventos", icon: CalendarDays, label: "Calendario" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "eventos", icon: CalendarDays, label: "Calendario" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 
@@ -61,8 +59,7 @@ const NAV_DOCENTE = [
   { id: "notas", icon: BookOpen, label: "Notas" },
   { id: "mis-cursos", icon: FolderOpen, label: "Mis Cursos" },
   { id: "prestamos", icon: BookOpen, label: "Préstamos" },
-  { id: "eventos", icon: CalendarDays, label: "Calendario" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "eventos", icon: CalendarDays, label: "Calendario" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 
@@ -72,8 +69,7 @@ const NAV_FAMILIA = [
   { id: "notas", icon: BookOpen, label: "Notas" },
   { id: "asistencia", icon: ClipboardCheck, label: "Asistencia" },
   { id: "horario", icon: Clock, label: "Horario" },
-  { id: "eventos", icon: CalendarDays, label: "Calendario" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "eventos", icon: CalendarDays, label: "Calendario" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 
@@ -91,8 +87,7 @@ const NAV_ADMIN = [
   { id: "crear-cuenta", icon: UserPlus, label: "Crear Cuenta" },
   { id: "cursos", icon: FolderOpen, label: "Cursos" },
   { id: "materias", icon: BookOpen, label: "Materias" },
-  { id: "horarios", icon: Clock, label: "Horarios" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "horarios", icon: Clock, label: "Horarios" },
   { id: "reportes", icon: FileBarChart, label: "Reportes / Estad." },
   { id: "asistencia-personal", icon: ClipboardList, label: "Asistencia Personal" },
   { id: "carga-notas", icon: BookOpen, label: "Carga Notas" },
@@ -145,7 +140,6 @@ const NAV_ADMIN_SECTIONS = [
     titulo: "GESTIÓN Y REPORTES",
     items: [
       { id: "comunicados", label: "Comunicados", icon: Mail },
-      { id: "chat", label: "Chat", icon: MessageSquare },
       { id: "reportes", label: "Reportes / Estad.", icon: FileBarChart },
       { id: "eventos", label: "Calendario", icon: CalendarDays },
       { id: "configuracion", label: "Configuración", icon: Settings },
@@ -165,8 +159,7 @@ const NAV_SECRETARIA_DIRECCION = [
   { id: "carga-asistencia", icon: ClipboardCheck, label: "Carga Asistencia" },
   { id: "horarios", icon: Clock, label: "Horarios" },
   { id: "materias", icon: BookOpen, label: "Materias" },
-  { id: "eventos", icon: CalendarDays, label: "Calendario" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "eventos", icon: CalendarDays, label: "Calendario" },
   { id: "actividad-reciente", icon: Activity, label: "Actividad reciente" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
@@ -178,8 +171,7 @@ const NAV_DIRECTOR = [
   { id: "personal", icon: Users, label: "Personal" },
   { id: "reportes", icon: FileBarChart, label: "Reportes" },
   { id: "calendario", icon: CalendarDays, label: "Calendario" },
-  { id: "alertas", icon: Bell, label: "Alertas" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "alertas", icon: Bell, label: "Alertas" },
 ];
 
 const NAV_JEFE_AREA = [
@@ -187,8 +179,7 @@ const NAV_JEFE_AREA = [
   { id: "comunicados", icon: Mail, label: "Comunicados" },
   { id: "docentes", icon: Users, label: "Docentes" },
   { id: "horarios", icon: Clock, label: "Horarios" },
-  { id: "calendario", icon: CalendarDays, label: "Calendario" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "calendario", icon: CalendarDays, label: "Calendario" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 
@@ -201,8 +192,7 @@ const NAV_JEFE_PRECEPTORES = [
   { id: "reportes", icon: FileBarChart, label: "Reportes" },
   { id: "citaciones", icon: PhoneCall, label: "Citaciones" },
   { id: "horarios", icon: Clock, label: "Horarios" },
-  { id: "calendario", icon: CalendarDays, label: "Calendario" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "calendario", icon: CalendarDays, label: "Calendario" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 
@@ -212,8 +202,7 @@ const NAV_JEFE_DEPARTAMENTO = [
   { id: "docentes", icon: Users, label: "Docentes" },
   { id: "horarios", icon: Clock, label: "Horarios" },
   { id: "calendario", icon: CalendarDays, label: "Calendario" },
-  { id: "materias", icon: BookOpen, label: "Materias" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "materias", icon: BookOpen, label: "Materias" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 
@@ -222,8 +211,7 @@ const NAV_EMATP = [
   { id: "comunicados", icon: Mail, label: "Comunicados" },
   { id: "horarios", icon: Clock, label: "Horarios" },
   { id: "calendario", icon: CalendarDays, label: "Calendario" },
-  { id: "cursos", icon: FolderOpen, label: "Cursos" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "cursos", icon: FolderOpen, label: "Cursos" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 
@@ -236,7 +224,6 @@ const NAV_EMATP_SECTIONS = [
       { id: "calendario", icon: CalendarDays, label: "Calendario" },
       { id: "horarios", icon: Clock, label: "Horarios" },
       { id: "cursos", icon: FolderOpen, label: "Cursos" },
-      { id: "chat", icon: MessageSquare, label: "Chat" },
       { id: "perfil", icon: User, label: "Perfil" },
     ],
   },
@@ -247,8 +234,7 @@ const NAV_AUXILIAR = [
   { id: "comunicados", icon: Mail, label: "Comunicados" },
   { id: "horarios", icon: Clock, label: "Horarios" },
   { id: "calendario", icon: CalendarDays, label: "Calendario" },
-  { id: "cursos", icon: FolderOpen, label: "Cursos" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "cursos", icon: FolderOpen, label: "Cursos" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 
@@ -266,7 +252,6 @@ const NAV_SECRETARIA_SECTIONS = [
       { id: "personal", icon: Users, label: "Personal Staff" },
       { id: "horarios", icon: Clock, label: "Horarios" },
       { id: "materias", icon: BookOpen, label: "Materias" },
-      { id: "chat", icon: MessageSquare, label: "Chat" },
       { id: "actividad-reciente", icon: Activity, label: "Actividad reciente" },
       { id: "perfil", icon: User, label: "Perfil" },
     ],
@@ -283,8 +268,7 @@ const NAV_BIBLIOTECA = [
   { id: "cola-prestamos", icon: Clock, label: "Cola Préstamos" },
   { id: "lectores", icon: Users, label: "Lectores" },
   { id: "historial", icon: History, label: "Historial" },
-  { id: "estadisticas", icon: BarChart3, label: "Estadísticas" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "estadisticas", icon: BarChart3, label: "Estadísticas" },
   { id: "perfil", icon: User, label: "Perfil" },
 ];
 
@@ -293,8 +277,7 @@ const NAV_EOE = [
   { id: "comunicados", icon: Mail, label: "Comunicados" },
   { id: "horarios", icon: Clock, label: "Horarios" },
   { id: "cursos", icon: FolderOpen, label: "Cursos" },
-  { id: "calendario", icon: CalendarDays, label: "Calendario" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
+  { id: "calendario", icon: CalendarDays, label: "Calendario" },
   { id: "perfil", icon: User, label: "Perfil" },
 ]
 

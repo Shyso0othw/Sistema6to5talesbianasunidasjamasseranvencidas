@@ -1,7 +1,6 @@
 import { apiFetch } from '../../api/http.js'
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { LayoutDashboard, Book, Bookmark, Users, History, BarChart3, User, LogOut, Menu, X, Clock3, Calendar, CalendarDays, Search, Plus, ArrowRight, CheckCircle2, AlertCircle, Mail, UserCheck, GraduationCap, ChevronRight, ChevronDown, Pin, MessageSquare, ArrowLeft } from 'lucide-react';
-import ChatScreen from '../../components/specific/ChatScreen';
+import { LayoutDashboard, Book, Bookmark, Users, History, BarChart3, User, LogOut, Menu, X, Clock3, Calendar, CalendarDays, Search, Plus, ArrowRight, CheckCircle2, AlertCircle, Mail, UserCheck, GraduationCap, ChevronRight, ChevronDown, Pin, ArrowLeft } from 'lucide-react';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from '../../api/events'
 import '../../shared.css'
@@ -33,7 +32,6 @@ const NAV_ITEMS = [
   { id: "lectores", icon: Users, label: "Lectores" },
   { id: "historial", icon: History, label: "Historial" },
   { id: "estadisticas", icon: BarChart3, label: "Estadísticas" },
-  { id: "chat", icon: MessageSquare, label: "Chat" },
   { id: "perfil", icon: User, label: "Perfil" },
 ];
 
@@ -169,7 +167,6 @@ export default function BibliotecaDashboard({ onLogout, username, onOpenCalendar
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -206,10 +203,6 @@ export default function BibliotecaDashboard({ onLogout, username, onOpenCalendar
 
   const renderContent = () => {
     if (editingBook) return <AgregarLibroModal key={editingBook.id} initialData={editingBook} onClose={() => setEditingBook(null)} onSaved={() => {setEditingBook(null);fetchCatalogAndLoans();}} />;
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="bibliotecario" />;
-    }
-
     if (navActiva === "todos-libros") {
       const librosFiltrados = librosList.filter(l =>
         !busquedaLibro || l.titulo.toLowerCase().includes(busquedaLibro.toLowerCase()) || l.autor.toLowerCase().includes(busquedaLibro.toLowerCase())
@@ -572,9 +565,6 @@ export default function BibliotecaDashboard({ onLogout, username, onOpenCalendar
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
                       <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
                       <NotificationBell />
                       <div className="sh-mobile-topbar-user">
                         <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -591,9 +581,6 @@ export default function BibliotecaDashboard({ onLogout, username, onOpenCalendar
             E.E.S.T. N°1 — Biblioteca
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

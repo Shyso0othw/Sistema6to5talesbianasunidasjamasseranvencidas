@@ -9,14 +9,13 @@
    y los estilos compartidos y específicos para este componente.
 */
 import { useState, useEffect, useRef } from "react";
-import { LayoutDashboard, Users, GraduationCap, UserCheck, UserCog, BookOpen, CalendarDays, Clock, LogOut, UserPlus, FolderPlus, FolderOpen, Send, BarChart2, FileBarChart, ClipboardList, ClipboardCheck, Settings, Mail, MessageSquare, Menu, ArrowLeft, Clock3, Calendar, ChevronDown, ChevronRight, Pin, Star, ChevronUp, Shield, Briefcase, Heart, Activity, FileText, Book } from "lucide-react";
+import { LayoutDashboard, Users, GraduationCap, UserCheck, UserCog, BookOpen, CalendarDays, Clock, LogOut, UserPlus, FolderPlus, FolderOpen, Send, BarChart2, FileBarChart, ClipboardList, ClipboardCheck, Settings, Mail, Menu, ArrowLeft, Clock3, Calendar, ChevronDown, ChevronRight, Pin, Star, ChevronUp, Shield, Briefcase, Heart, Activity, FileText, Book } from "lucide-react";
 import "../../shared.css"
 import { getRoleLabel } from "../../utils/roleLabels"
 import './AdminDashboard.css'
-import ChatScreen from '../../components/specific/ChatScreen'
 import StudentSearch from '../../components/common/StudentSearch'
 import { fetchEvents } from "../../api/events"
-import { fetchDashboardStats } from "../../api/chat"
+import { fetchDashboardStats } from "../../api/datos"
 
 import { eventBus } from '../../stores/eventBus'
 import NotificationBell from '../../components/NotificationBell'
@@ -124,7 +123,6 @@ const NAV_SECTIONS = (roles = []) => [
     titulo: "GESTIÓN Y REPORTES",
     items: [
       { id: "comunicados", label: "Comunicados", icon: Mail },
-      { id: "chat", label: "Chat", icon: MessageSquare },
       { id: "reportes", label: "Reportes / Estad.", icon: FileBarChart },
       { id: "eventos", label: "Calendario", icon: CalendarDays },
       { id: "configuracion", label: "Configuración", icon: Settings },
@@ -228,7 +226,6 @@ export default function AdminDashboard({ onLogout, username, onOpenCalendar, ini
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -258,10 +255,6 @@ export default function AdminDashboard({ onLogout, username, onOpenCalendar, ini
   };
 
   const renderContent = () => {
-    if (navActiva === "chat") {
-      return <ChatScreen userRole="admin" onBack={() => setNavActiva("dashboard")} />
-    }
-
     if (navActiva === "agregar-usuario") {
       return <AgregarUsuario />
     }
@@ -504,9 +497,6 @@ export default function AdminDashboard({ onLogout, username, onOpenCalendar, ini
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
           <div className="sh-mobile-topbar-actions">
-          <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
           <NotificationBell />
           <div className="sh-mobile-topbar-user">
             <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -524,9 +514,6 @@ export default function AdminDashboard({ onLogout, username, onOpenCalendar, ini
             E.E.S.T. N°1 — Administración
           </div>
           <div className="sh-desktop-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-              <MessageSquare size={20} />
-            </button>
             <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

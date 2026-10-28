@@ -7,14 +7,13 @@
    Se importan React, iconos de lucide-react y los estilos necesarios.
 */
 import { useState, useEffect, useRef } from 'react';
-import { LayoutDashboard, ClipboardCheck, Calendar, CalendarDays, MessageSquare, Mail, User, LogOut, Menu, Clock3, Star, MapPin, ArrowRight, ChevronDown, ArrowLeft, BookOpen } from 'lucide-react';
+import { LayoutDashboard, ClipboardCheck, Calendar, CalendarDays, Mail, User, LogOut, Menu, Clock3, Star, MapPin, ArrowRight, ChevronDown, ArrowLeft, BookOpen } from 'lucide-react';
 import '../../shared.css'
 import { getRoleLabel } from '../../utils/roleLabels'
 import './preceptordashboard.css'
-import ChatScreen from '../../components/specific/ChatScreen';
 import StudentSearch from '../../components/common/StudentSearch';
 import { fetchEvents } from "../../api/events";
-import { fetchCursos, fetchAlumnos } from "../../api/chat";
+import { fetchCursos, fetchAlumnos } from "../../api/datos";
 
 import { eventBus } from '../../stores/eventBus'
 import NotificationBell from '../../components/NotificationBell'
@@ -37,7 +36,6 @@ const NAV_ITEMS = [
   { id: 'carga-notas',  icon: BookOpen,        label: 'Carga Notas'   },
   { id: 'horarios',     icon: Clock3,           label: 'Horarios'     },
   { id: 'eventos',      icon: CalendarDays,        label: 'Calendario'    },
-  { id: 'chat',         icon: MessageSquare,   label: 'Chat'         },
   { id: 'perfil',       icon: User,            label: 'Perfil'       },
 ]
 
@@ -140,7 +138,6 @@ export default function PreceptorDashboard({ onLogout, username, onOpenCalendar,
 
   useEffect(() => {
     const unsub = eventBus.on('notification-navigate', ({ section }) => {
-      if (section === 'chat') { setNavActiva?.('chat'); return }
       if (section === 'notas') { setNavActiva?.('notas'); return }
       if (section === 'asistencia') { setNavActiva?.('asistencia'); return }
       if (section && !['calendario', 'eventos', 'comunicados'].includes(section)) {
@@ -179,11 +176,6 @@ export default function PreceptorDashboard({ onLogout, username, onOpenCalendar,
 
 
   const renderContent = () => {
-    // Caso especial: Chat (usar componente dedicado)
-    if (navActiva === 'chat' || navActiva === 'comunicados') {
-      return <ChatScreen userRole="preceptor" />;
-    }
-
     if (navActiva === 'perfil') {
       return <PerfilGenerico userRole="preceptor" />;
     }
@@ -281,19 +273,6 @@ icon={activeItem?.icon} />;
 
         {/* Distribución Inferior: Mensajes, Cursos y Eventos */}
         <div className="pd-bottom-grid">
-
-          {/* Listado de Mensajes de los Docentes */}
-          <div className="sh-card">
-            <h2 className="sh-card-title">
-              <MessageSquare size={17} /> Mensajes de Docentes
-            </h2>
-            <div className="pd-mensajes-lista">
-                <p className="sh-empty-text" style={{ padding: '20px 0' }}>No hay mensajes recientes.</p>
-            </div>
-            <button className="sh-ver-todos" onClick={() => setNavActiva('chat')}>
-              Ver todos <ArrowRight size={13} />
-            </button>
-          </div>
 
           {/* Resumen de Cursos a Cargo */}
           <div className="sh-card">
@@ -428,9 +407,6 @@ icon={activeItem?.icon} />;
             <span className="sh-topbar-name">EEST N°1</span>
           </div>
                       <div className="sh-mobile-topbar-actions">
-            <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-            <MessageSquare size={20} />
-          </button>
                       <NotificationBell />
                       <div className="sh-mobile-topbar-user">
                         <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>
@@ -446,9 +422,6 @@ icon={activeItem?.icon} />;
             E.E.S.T. N°1 — Preceptor
           </div>
           <div className="sh-desktop-topbar-actions">
-              <button className="sh-desktop-topbar-notif" onClick={() => setNavActiva("chat")} aria-label="Abrir chat">
-                <MessageSquare size={20} />
-              </button>
               <NotificationBell />
             <div className="sh-desktop-topbar-user">
               <div className="sh-user-avatar">{nombre[0].toUpperCase()}</div>

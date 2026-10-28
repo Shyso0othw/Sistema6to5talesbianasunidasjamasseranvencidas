@@ -29,7 +29,8 @@ if os.environ.get('DB_ENGINE', 'django.db.backends.postgresql') != 'django.db.ba
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0']
+# Permitir acceso por localhost y por la IP de LAN (el servidor se comparte en la red local)
+ALLOWED_HOSTS = ['*']
 
 # Database - Use environment variables
 DATABASES = {

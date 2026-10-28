@@ -13,7 +13,7 @@ def get_user_roles(user):
 
 
 def normalize_role(nombre):
-    """Normaliza nombre de rol usando aliases de chat_network."""
+    """Normaliza nombre de rol usando aliases."""
     ROLE_ALIASES = {
         'administrador': 'admin',
         'preceptoria': 'preceptor',
@@ -187,17 +187,6 @@ class IsStudentOwnerOrAcademic(permissions.BasePermission):
             return visible_students(request.user).filter(pk=obj.pk).exists()
         return academic_scope(request.user, type(obj)).filter(pk=obj.pk).exists()
 
-
-def check_can_chat(remitente, destinatario):
-    """Wrapper para can_chat de chat_network."""
-    from .chat_network import can_chat
-    return can_chat(remitente, destinatario)
-
-
-def check_can_chat_group(creador, miembros):
-    """Wrapper para can_chat_group de chat_network."""
-    from .chat_network import can_chat_group
-    return can_chat_group(creador, miembros)
 
 class CanManageCatalog(RolePermission):
     allowed_roles = {'admin', 'secretario', 'director', 'preceptor'}

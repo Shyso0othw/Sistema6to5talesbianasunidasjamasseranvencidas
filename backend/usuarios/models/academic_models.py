@@ -84,3 +84,21 @@ class Horario(models.Model):
     def __str__(self):
         return f"{self.curso} - {self.materia.nombre} ({self.get_dia_display()} #{self.franja})"
 
+
+class Aula(models.Model):
+    """Aulas físicas de la escuela. Tabla externa gestionada fuera de Django."""
+    id = models.IntegerField(primary_key=True, db_column='Id_Aula')
+    nombre = models.CharField(max_length=100, db_column='Nombre')
+    capacidad = models.IntegerField(null=True, blank=True, db_column='Capacidad')
+    tipo = models.CharField(max_length=50, blank=True, db_column='Tipo')
+
+    class Meta:
+        managed = False
+        db_table = 'aulas'
+        verbose_name = 'Aula'
+        verbose_name_plural = 'Aulas'
+        ordering = ['nombre']
+
+    def __str__(self):
+        return self.nombre
+
