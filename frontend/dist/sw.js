@@ -16,8 +16,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Sistema'
   const options = {
     body: data.body || '',
-    icon: data.icon || '/favicon.svg',
-    badge: data.badge || '/favicon.svg',
+    icon: data.icon || '/Flor%20wachina%20en%20violeta.png',
+    badge: data.badge || '/Flor%20wachina%20en%20violeta.png',
     tag: data.tag || 'sistema-dev',
     data: data.data || {},
     vibrate: [200, 100, 200],
