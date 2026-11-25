@@ -24,6 +24,8 @@ def local_required(name):
     return value
 
 SECRET_KEY = local_required('DJANGO_SECRET_KEY')
+ENCRYPTION_KEY = local_required('ENCRYPTION_KEY')
+HMAC_KEY = local_required('HMAC_KEY')
 if os.environ.get('DB_ENGINE', 'django.db.backends.postgresql') != 'django.db.backends.postgresql':
     raise ImproperlyConfigured('Development requires PostgreSQL; use settings_test explicitly for isolated SQLite unit tests.')
 # SECURITY WARNING: don't run with debug turned on in production!
