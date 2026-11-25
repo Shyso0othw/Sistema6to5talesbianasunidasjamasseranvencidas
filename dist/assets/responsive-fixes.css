@@ -1,0 +1,622 @@
+/*
+ * Correcciones responsive del maquetado.
+ * Se carga al final de index.html para que prevalezca sobre los chunks CSS
+ * que se inyectan de forma dinámica. Todas las reglas son específicas y usan
+ * !important únicamente donde la cascada competiría con estados responsive
+ * existentes (por ejemplo, las media queries de 700px y 600px).
+ */
+
+/* 1. Legibilidad mínima: ningún texto visible por debajo de 10px. */
+.mq-app .mq-sobre-titulo,
+.mq-app .mq-etiqueta,
+.mq-app .mq-tarjeta-cabecera .mq-etiqueta {
+  font-size: 11px !important;
+}
+
+.mq-app .mq-marca-texto > span,
+.mq-app .mq-reloj-numero,
+.mq-app .mq-semana,
+.mq-app .mq-calendario-compacto .mq-semana,
+.mq-app .mq-calendario-compacto .mq-dia-indicador,
+.mq-app .mq-footer,
+.mq-app .mq-footer a,
+.mq-app .mq-acceso > span > span,
+.mq-app .mq-faltas-destacadas span,
+.mq-app .mq-registro-cifras dt,
+.mq-app .mq-registro-pie > span,
+.mq-app .mq-grafico-categoria,
+.mq-app .mq-grafico-centro span,
+.mq-app .mq-evento,
+.mq-app .mq-evento strong,
+.mq-app .mq-estudiante-identidad small,
+.mq-app .mq-personal-entrada-meta,
+.mq-app .mq-personal-leyenda,
+.mq-app .mq-notas-originales .boletin-stat-label,
+.mq-app .mq-comunicados-originales .com-role-badge {
+  font-size: 10px !important;
+}
+
+/* Etiquetas de apoyo del login (por si se muestran en otros estados). */
+.ml-quitar-foto,
+.ml-foto-aclaracion,
+.ml-pie > span,
+.ml-ver-maqueta,
+.ml-marca > div > span {
+  font-size: 10px !important;
+}
+
+/* 2. Calendario mensual en pantallas pequeñas: scroll horizontal en vez de
+      comprimir los títulos de eventos hasta cortarlos. */
+@media (max-width: 600px) {
+  .mq-app .mq-calendario:not(.mq-calendario-compacto) {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .mq-app .mq-calendario:not(.mq-calendario-compacto) .mq-semana,
+  .mq-app .mq-calendario:not(.mq-calendario-compacto) .mq-dias {
+    min-width: 560px !important;
+  }
+
+  .mq-app .mq-calendario:not(.mq-calendario-compacto) .mq-evento strong {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}
+
+/* 3. Extractos de comunicados: mostrar el texto completo en lugar de
+      recortarlo con -webkit-line-clamp. */
+.mq-app .mq-com-extracto {
+  display: block !important;
+  overflow: visible !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+}
+
+/* 4. Nueva paleta violeta.
+   #7B2CBF = color principal de barra lateral y encabezado.
+   #9D4EDD = color de acento dentro de las pantallas. */
+.mq-app {
+  --mq-fondo: #f7f3fc !important;
+  --mq-superficie: #fffdff !important;
+  --mq-rosa: #e9d5ff !important;
+  --mq-rosa-fuerte: #c084fc !important;
+  --mq-tinta: #4c1d95 !important;
+  --mq-acento: #9d4edd !important;
+  --mq-borde: #e9d5ff !important;
+  --mq-trabajo: #9d4edd !important;
+  --mq-examen: #7b2cbf !important;
+  --mq-suave: #6b21a8 !important;
+  --mq-rosa-leche: #faf5ff !important;
+  --mq-rosa-cremoso: #f3e8ff !important;
+  --mq-rosa-rubor: #ede9fe !important;
+  --mq-rosa-petalo: #ddd6fe !important;
+  --mq-agenda-fondo: #f3e8ff !important;
+  --mq-bienvenida: #ede9fe !important;
+  --mq-grafico-presentes: #9d4edd !important;
+  --mq-grafico-justificadas: #c084fc !important;
+  --mq-grafico-injustificadas: #7b2cbf !important;
+}
+
+/* Encabezado y barra lateral: predomina #7B2CBF. */
+.mq-app .mq-encabezado {
+  background: linear-gradient(110deg, #7b2cbf, #9d4edd) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Emblema: se eliminó el icono SVG y se usa la flor violeta en PNG. */
+.mq-app .mq-marca img {
+  width: 58px !important;
+  height: 58px !important;
+  object-fit: contain !important;
+}
+
+/* Sin subtítulo, el título queda como bloque único, centrado y legible. */
+.mq-app .mq-marca-texto {
+  font-size: 25px !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0.01em !important;
+}
+
+@media (width <= 700px) {
+  .mq-app .mq-marca img {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .mq-app .mq-marca-texto {
+    font-size: 18px !important;
+  }
+}
+
+.mq-app .mq-barra {
+  background: linear-gradient(180deg, #7b2cbf, #9d4edd 55%, #6d28d9) !important;
+  border-color: #6d28d9 !important;
+}
+
+.mq-app .mq-barra button {
+  color: #f3e8ff !important;
+}
+
+.mq-app .mq-barra button[aria-current="page"] {
+  color: #fff !important;
+  background: #9d4edd !important;
+  box-shadow: inset 0 0 0 1px #c084fc !important;
+}
+
+.mq-app .mq-barra-pie {
+  border-top-color: #c084fc !important;
+}
+
+/* Pantallas: acentos internos en #9D4EDD y soportes violetas. */
+.mq-app .mq-bienvenida {
+  background-color: #f3e8ff !important;
+}
+
+.mq-app .mq-reloj-esfera {
+  background: radial-gradient(circle, #f3e8ff, #c084fc) !important;
+  border-color: #9d4edd !important;
+  box-shadow:
+    0 4px 13px rgba(123, 44, 191, 0.24),
+    inset 0 0 12px rgba(255, 255, 255, 0.55) !important;
+}
+
+.mq-app .mq-reloj-numero {
+  color: #4c1d95 !important;
+}
+
+.mq-app .mq-manecilla,
+.mq-app .mq-reloj-centro {
+  background: #4c1d95 !important;
+}
+
+.mq-app .mq-dia-fuera {
+  color: #6b21a8 !important;
+  background: #ede9fe !important;
+}
+
+.mq-app .mq-calendario-compacto .mq-dia-hoy {
+  color: #fff !important;
+  background: #9d4edd !important;
+}
+
+.mq-app .mq-perfil-originales .en-perfil-password-error,
+.mq-app .mq-notas-originales .boletin-nota--baja {
+  color: #6b21a8 !important;
+  background: #ede9fe !important;
+}
+
+.mq-app .mq-asistencia-alerta .mq-asistencia-contexto {
+  color: #7b2cbf !important;
+}
+
+.mq-app .mq-personal {
+  --mq-personal-fondo: var(--mq-rosa-cremoso) !important;
+  --mq-personal-acento: var(--mq-acento) !important;
+  --mq-personal-anotacion: #a855f7 !important;
+  --mq-personal-evaluacion: #9d4edd !important;
+  --mq-personal-entrega_trabajos: #7b2cbf !important;
+}
+
+.mq-app .mq-personal-atajo {
+  display: none !important;
+}
+
+/* Login del maquetado: mismos acentos violeta. */
+body:has(.ml-login) {
+  background: #f3e8ff !important;
+}
+
+.ml-login {
+  color: #4c1d95 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(76, 29, 149, 0.34)),
+    url("/assets/login-fondo-violeta.png") center / cover no-repeat !important;
+}
+
+.ml-login::before {
+  background: rgba(157, 78, 221, 0.14) !important;
+}
+
+.ml-login button:focus-visible,
+.ml-login a:focus-visible {
+  outline-color: #9d4edd !important;
+}
+
+.ml-ver-maqueta,
+.ml-login .ml-bienvenida h1,
+.ml-campo > label,
+.ml-foto-vacia,
+.ml-quitar-foto,
+.ml-recuperar,
+.ml-foto-aclaracion,
+.ml-pie {
+  color: #6b21a8 !important;
+}
+
+.ml-foto-vacia {
+  background: rgba(157, 78, 221, 0.12) !important;
+}
+
+.ml-cambiar-foto,
+.ml-ingresar {
+  color: #fff !important;
+  background: #9d4edd !important;
+  border-color: #7b2cbf !important;
+}
+
+.ml-cambiar-foto:hover,
+.ml-ingresar:hover:not(:disabled) {
+  background: #7b2cbf !important;
+}
+
+.ml-input:focus-within {
+  background: rgba(243, 232, 255, 0.7) !important;
+  outline-color: #9d4edd !important;
+}
+
+.ml-input > svg,
+.ml-input button {
+  color: #7b2cbf !important;
+}
+
+.ml-input input {
+  color: #4c1d95 !important;
+}
+
+.ml-recordarme input {
+  accent-color: #9d4edd !important;
+}
+
+.ml-capsula {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(243, 232, 255, 0.84)) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    0 24px 70px rgba(123, 44, 191, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65) !important;
+}
+
+/* 7. El menú expandido reserva su ancho para desplazar el contenido sin cubrirlo. */
+@media (hover: hover) and (pointer: fine) {
+  .mq-app .mq-barra:hover {
+    width: 168px !important;
+    margin-right: 0 !important;
+  }
+}
+
+@media (width <= 700px) and (hover: hover) and (pointer: fine) {
+  .mq-app .mq-barra:hover {
+    width: 136px !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* 8. Maquetación líquida con tope: el contenido se adapta al ancho disponible
+   y nunca se escala ni se sale hacia los lados. */
+html,
+body {
+  max-width: 100% !important;
+}
+
+.mq-app {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
+}
+
+.mq-app .mq-cuerpo {
+  width: 100% !important;
+  max-width: 1320px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+}
+
+.mq-app .mq-dashboard,
+.mq-app .mq-tarjeta,
+.mq-app .mq-panel-principal,
+.mq-app .mq-panel-agenda {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.mq-app .mq-panel-alumno {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px) !important;
+  min-width: 0 !important;
+}
+
+@media (width <= 1200px) {
+  .mq-app .mq-panel-alumno {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 285px) !important;
+  }
+}
+
+@media (width <= 1000px) {
+  .mq-app .mq-panel-alumno {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* 9. Pantalla principal: contenido importante arriba; accesos a otras
+   pantallas y secciones de uso menos frecuente, abajo. */
+.mq-app .mq-dashboard {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.mq-app .mq-dashboard > .mq-bienvenida {
+  order: 1 !important;
+}
+
+.mq-app .mq-dashboard > .mq-panel-alumno {
+  order: 2 !important;
+}
+
+.mq-app .mq-dashboard > .mq-accesos {
+  order: 3 !important;
+  border-top: 1px solid var(--mq-borde) !important;
+  border-bottom: 0 !important;
+  margin: 0 !important;
+}
+
+.mq-app .mq-dashboard .mq-panel-principal {
+  order: 1 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.mq-app .mq-dashboard .mq-panel-agenda {
+  order: 2 !important;
+}
+
+.mq-app .mq-dashboard .mq-panel-doble {
+  display: contents !important;
+}
+
+/* Comunicados primero, jornada después y seguimiento al final. */
+.mq-app .mq-dashboard .mq-panel-doble > section:first-child {
+  order: 1 !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-bottom: 1px solid var(--mq-borde) !important;
+}
+
+.mq-app .mq-dashboard .mq-jornada {
+  order: 2 !important;
+  border-bottom: 1px solid var(--mq-borde) !important;
+}
+
+.mq-app .mq-dashboard .mq-panel-doble > section:last-child {
+  order: 3 !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+}
+
+/* 10. Calendario: los días anteriores a hoy no son seleccionables. */
+.mq-app .mq-dia.mq-dia-pasado {
+  opacity: 0.38 !important;
+  cursor: not-allowed !important;
+  filter: grayscale(0.3);
+}
+
+.cal-day--past {
+  opacity: 0.38 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+.cal-day--past .cal-day-num {
+  color: #6b21a8 !important;
+}
+
+/* 11. Preguntas frecuentes: acordeón del panel de Ayuda. */
+.mq-app .mq-panel.mq-faq {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: clamp(20px, 3vw, 36px) !important;
+}
+
+.mq-app .mq-faq > h1 {
+  color: #4c1d95 !important;
+  font-size: clamp(24px, 2.6vw, 32px) !important;
+  margin-bottom: 8px !important;
+}
+
+.mq-app .mq-faq .mq-faq-bajada {
+  color: #6b21a8 !important;
+  font-size: 12px !important;
+  margin: 0 0 22px !important;
+}
+
+.mq-app .mq-faq-lista {
+  display: grid !important;
+  gap: 12px !important;
+}
+
+.mq-app .mq-faq-item {
+  background: #fffcff !important;
+  border: 1px solid #e9ddf5 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px rgba(76, 29, 149, 0.05) !important;
+  display: grid !important;
+  grid-template-rows: auto 0fr;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  padding-bottom: 0;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    padding-bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.mq-app .mq-faq-item--abierto {
+  border-color: #9d4edd !important;
+  grid-template-rows: auto 1fr !important;
+  padding-bottom: 18px !important;
+  box-shadow: 0 6px 18px rgba(123, 44, 191, 0.12) !important;
+}
+
+.mq-app .mq-faq-pregunta {
+  align-items: center !important;
+  border-radius: 0 !important;
+  color: #4c1d95 !important;
+  display: flex !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  gap: 14px !important;
+  justify-content: space-between !important;
+  line-height: 1.4 !important;
+  padding: 16px 18px !important;
+  text-align: left !important;
+  transition: background-color 220ms ease !important;
+  width: 100% !important;
+}
+
+.mq-app .mq-faq-pregunta:hover,
+.mq-app .mq-faq-item--abierto .mq-faq-pregunta {
+  background: #f3e8ff !important;
+}
+
+.mq-app .mq-faq-pregunta > span:first-child {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.mq-app .mq-faq-chevron {
+  border-bottom: 2px solid #7b2cbf !important;
+  border-right: 2px solid #7b2cbf !important;
+  flex: 0 0 auto !important;
+  height: 9px !important;
+  margin-bottom: 4px !important;
+  transform: rotate(45deg) !important;
+  transition: transform 0.2s ease !important;
+  width: 9px !important;
+}
+
+.mq-app .mq-faq-item--abierto .mq-faq-chevron {
+  margin-bottom: 0 !important;
+  margin-top: 4px !important;
+  transform: rotate(225deg) !important;
+}
+
+.mq-app .mq-faq-respuesta {
+  color: #4c1d95 !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  min-height: 0 !important;
+  overflow-wrap: anywhere !important;
+  overflow: hidden !important;
+  padding: 0 18px !important;
+}
+
+.mq-app .mq-faq-respuesta[hidden] {
+  display: none !important;
+}
+
+.mq-app .mq-faq-respuesta strong {
+  color: #7b2cbf !important;
+  font-weight: 700 !important;
+}
+
+.mq-app .mq-faq-ayuda {
+  border-top: 1px solid #e9ddf5 !important;
+  margin-top: 24px !important;
+  padding-top: 20px !important;
+}
+
+.mq-app .mq-faq-ayuda h2 {
+  color: #7b2cbf !important;
+  font-size: 17px !important;
+  margin-bottom: 8px !important;
+}
+
+.mq-app .mq-faq-ayuda p {
+  color: #6b21a8 !important;
+  font-size: 12px !important;
+  margin: 0 0 10px !important;
+}
+
+.mq-app .mq-faq-ayuda .mq-enlace {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+@media (width <= 600px) {
+  .mq-app .mq-panel.mq-faq {
+    padding: 18px !important;
+  }
+
+  .mq-app .mq-faq-pregunta {
+    font-size: 13px !important;
+    padding: 14px !important;
+  }
+
+  .mq-app .mq-faq-respuesta {
+    font-size: 12px !important;
+    padding: 0 14px !important;
+  }
+}
+
+.mq-app .mq-encabezado .mq-marca-texto,
+.mq-app .mq-encabezado .mq-notificaciones,
+.mq-app .mq-encabezado .mq-cuenta-nombre,
+.mq-app .mq-encabezado .mq-cuenta-nombre small,
+.mq-app .mq-encabezado .mq-cuenta > .lucide-chevron-down {
+  color: #f8f3ff !important;
+}
+
+.mq-app .mq-encabezado .mq-ciclo {
+  display: none !important;
+}
+
+.mq-app .mq-encabezado .mq-notificaciones {
+  display: none !important;
+}
+
+.mq-app .mq-barra button[title="Comunicados"] {
+  position: relative !important;
+}
+
+.mq-app .mq-barra button.mq-comunicado-nuevo::after {
+  background: #ef4444;
+  border: 2px solid #7b2cbf;
+  border-radius: 50%;
+  content: "";
+  height: 9px;
+  left: 28px;
+  pointer-events: none;
+  position: absolute;
+  top: 5px;
+  width: 9px;
+}
+
+.mq-app .mq-contenido:has(.mq-panel.mq-faq) {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.mq-app .mq-contenido:has(.mq-panel.mq-faq) .mq-footer {
+  margin-top: auto !important;
+}
+
+@media (width <= 700px) {
+  .mq-app .mq-barra-expandida {
+    margin-right: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq-app .mq-faq-item,
+  .mq-app .mq-faq-pregunta,
+  .mq-app .mq-faq-respuesta {
+    transition: none !important;
+  }
+
+  .mq-app .mq-faq-chevron {
+    transition: none !important;
+  }
+}
