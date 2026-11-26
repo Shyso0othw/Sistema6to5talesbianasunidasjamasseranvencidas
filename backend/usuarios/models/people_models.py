@@ -432,6 +432,308 @@ class FichaDeSalud(models.Model):
         verbose_name_plural = 'Fichas de salud'
 
     def __str__(self):
-        return f"{self.apellido}, {self.nombre}"
+        return f"Ficha de salud #{self.pk}"
     
 
+"""
+Grupo 2: perfiles institucionales (alumnos, familia, docentes, preceptores).
+Ubicación sugerida: usuarios/models/profile_models.py
+(importalo en usuarios/models/__init__.py igual que los otros modelos)
+
+Los modelos viejos (Alumno, Docente, Preceptor, Familia, AlumnoCB, AlumnoCS,
+FichaDeSalud) NO se tocan: siguen funcionando hasta que migres los datos.
+"""
+import json
+
+import django
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import Q
+
+from usuarios.utils.fields import EncryptedDateField, EncryptedTextField
+
+# Django 5.1+ usa `condition=`; las versiones anteriores usan `check=`.
+CHECK_KW = 'condition' if django.VERSION >= (5, 1) else 'check'
+
+
+# ---------------------------------------------------------------------------
+# Familia (tutor)
+# ---------------------------------------------------------------------------
+class PerfilFamilia(models.Model):
+    """
+    Es el tutor a cargo. Un tutor puede tener varios alumnos;
+    cada alumno apunta a su único tutor (ver PerfilAlumnoBase.tutor).
+    """
+
+    persona = models.OneToOneField(
+        'Persona', on_delete=models.PROTECT, related_name='perfil_familia'
+    )
+    estado_civil = models.CharField(max_length=30, blank=True)
+    ocupacion = models.CharField(max_length=100, blank=True)
+    observaciones = EncryptedTextField(null=True, blank=True)
+    activo = models.BooleanField(default=True)
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'perfiles_familia'
+        verbose_name = 'Familia (tutor)'
+        verbose_name_plural = 'Familias (tutores)'
+
+    def __str__(self):
+        return str(self.persona)
+
+
+# ---------------------------------------------------------------------------
+# Alumnos (tablas separadas para Ciclo Básico y Ciclo Superior)
+# ---------------------------------------------------------------------------
+class PerfilAlumnoBase(models.Model):
+    """Campos comunes. No crea tabla: la crean PerfilAlumnoCB y PerfilAlumnoCS."""
+
+    ESTADOS = [
+        ('activo', 'Activo'),
+        ('egresado', 'Egresado'),
+        ('baja', 'Baja o pase'),
+    ]
+
+    persona = models.OneToOneField(
+        'Persona', on_delete=models.PROTECT, related_name='%(class)s'
+    )
+    # Un solo tutor por alumno. null=True para poder crear el alumno antes
+    # que su tutor; si querés que sea obligatorio, sacá null=True y blank=True.
+    tutor = models.ForeignKey(
+        'PerfilFamilia', on_delete=models.PROTECT, null=True, blank=True,
+        related_name='%(class)s_tutorados',
+    )
+    parentesco_tutor = models.CharField(max_length=50, blank=True)
+
+    grupo = models.CharField(max_length=30, blank=True)
+    procedencia = models.CharField(max_length=100, blank=True)
+    estado = models.CharField(max_length=20, choices=ESTADOS, default='activo')
+
+    # Cifrados
+    fecha_admision = EncryptedDateField(null=True, blank=True)
+    distrito_escolar = EncryptedTextField(null=True, blank=True)
+    numero_legajo = EncryptedTextField(null=True, blank=True)
+    observaciones_salud = EncryptedTextField(null=True, blank=True)
+
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        abstract = True
+
+    def __str__(self):
+        return str(self.persona)
+
+
+class PerfilAlumnoCB(PerfilAlumnoBase):
+    """Ciclo Básico."""
+
+    turno = models.CharField(max_length=30, blank=True)
+    # El curso y los horarios se agregan con el grupo 3 (estructura académica).
+
+    class Meta:
+        db_table = 'perfiles_alumno_cb'
+        verbose_name = 'Alumno de Ciclo Básico'
+        verbose_name_plural = 'Alumnos de Ciclo Básico'
+
+
+class PerfilAlumnoCS(PerfilAlumnoBase):
+    """Ciclo Superior. Agregá acá los campos propios de este ciclo."""
+
+    class Meta:
+        db_table = 'perfiles_alumno_cs'
+        verbose_name = 'Alumno de Ciclo Superior'
+        verbose_name_plural = 'Alumnos de Ciclo Superior'
+
+
+# ---------------------------------------------------------------------------
+# Ficha de salud (una por alumno, de CB o de CS)
+# ---------------------------------------------------------------------------
+class FichaSalud(models.Model):
+    alumno_cb = models.OneToOneField(
+        PerfilAlumnoCB, on_delete=models.CASCADE, null=True, blank=True,
+        related_name='ficha_salud',
+    )
+    alumno_cs = models.OneToOneField(
+        PerfilAlumnoCS, on_delete=models.CASCADE, null=True, blank=True,
+        related_name='ficha_salud',
+    )
+
+    # Obra social
+    posee_obra_social = EncryptedTextField()
+    obra_social = EncryptedTextField()
+    nro_afiliado = EncryptedTextField()
+
+    # Información médica (todos obligatorios: "Sí", "No", "Ninguno", etc.)
+    asma_broncoespasmos = EncryptedTextField()
+    celiaquia = EncryptedTextField()
+    problemas_cardiacos = EncryptedTextField()
+    diabetes = EncryptedTextField()
+    presion_arterial_elevada = EncryptedTextField()
+    convulsiones = EncryptedTextField()
+    alteraciones_sanguineas = EncryptedTextField()
+    quemaduras_moderadas_o_severas = EncryptedTextField()
+    falta_funcionamiento_organo = EncryptedTextField()
+    enfermedad_oncohematologica = EncryptedTextField()
+    inmunodeficiencias = EncryptedTextField()
+    fracturas_luxaciones_lesiones = EncryptedTextField()
+    problemas_huesos_articulaciones = EncryptedTextField()
+    traumatismo_craneo = EncryptedTextField()
+    problemas_de_piel = EncryptedTextField()
+    otros = EncryptedTextField()
+
+    actualizado_por = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='fichas_salud_actualizadas',
+    )
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'fichas_salud'
+        verbose_name = 'Ficha de salud'
+        verbose_name_plural = 'Fichas de salud'
+        constraints = [
+            # Debe pertenecer a un alumno de CB o a uno de CS, nunca a ambos ni a ninguno.
+            models.CheckConstraint(
+                **{CHECK_KW: (
+                    Q(alumno_cb__isnull=False, alumno_cs__isnull=True)
+                    | Q(alumno_cb__isnull=True, alumno_cs__isnull=False)
+                )},
+                name='ficha_salud_un_solo_alumno',
+            ),
+        ]
+
+    def clean(self):
+        errores = {}
+        if (self.alumno_cb_id is None) == (self.alumno_cs_id is None):
+            errores['alumno_cb'] = 'La ficha debe pertenecer a un alumno de CB o de CS (uno solo).'
+        for campo in self._meta.get_fields():
+            if isinstance(campo, EncryptedTextField):
+                valor = getattr(self, campo.name)
+                if valor is None or not str(valor).strip():
+                    errores[campo.name] = (
+                        "Campo obligatorio. Si no aplica, usá "
+                        "'No corresponde', 'No' o 'Ninguno'."
+                    )
+        if errores:
+            raise ValidationError(errores)
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Ficha de salud #{self.pk}"
+
+
+# ---------------------------------------------------------------------------
+# Personal: docentes y preceptores
+# ---------------------------------------------------------------------------
+ESTADOS_PERSONAL = [
+    ('activo', 'Activo'),
+    ('licencia', 'En licencia'),
+    ('baja', 'Baja'),
+]
+
+
+class PerfilDocente(models.Model):
+    persona = models.OneToOneField(
+        'Persona', on_delete=models.PROTECT, related_name='perfil_docente'
+    )
+    legajo = EncryptedTextField(null=True, blank=True)
+    titulo_habilitante = models.CharField(max_length=150, blank=True)
+    fecha_ingreso = models.DateField(null=True, blank=True)
+    estado = models.CharField(max_length=20, choices=ESTADOS_PERSONAL, default='activo')
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    # Materias, cursos y cargos se asignan en el grupo 3 (asignaciones docentes).
+
+    class Meta:
+        db_table = 'perfiles_docente'
+        verbose_name = 'Docente'
+        verbose_name_plural = 'Docentes'
+
+    def __str__(self):
+        return str(self.persona)
+
+
+class PerfilPreceptor(models.Model):
+    persona = models.OneToOneField(
+        'Persona', on_delete=models.PROTECT, related_name='perfil_preceptor'
+    )
+    legajo = EncryptedTextField(null=True, blank=True)
+    turno = models.CharField(max_length=100, blank=True)
+    fecha_ingreso = models.DateField(null=True, blank=True)
+    estado = models.CharField(max_length=20, choices=ESTADOS_PERSONAL, default='activo')
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    # Los cursos a cargo se asignan en el grupo 3.
+
+    class Meta:
+        db_table = 'perfiles_preceptor'
+        verbose_name = 'Preceptor'
+        verbose_name_plural = 'Preceptores'
+
+    def __str__(self):
+        return str(self.persona)
+
+
+# ---------------------------------------------------------------------------
+# Declaración jurada (docentes y preceptores): una sola tabla
+# ---------------------------------------------------------------------------
+def _contenido_vacio():
+    return '{}'
+
+
+class DeclaracionJurada(models.Model):
+    """
+    Todo el contenido de la declaración (cargos, horarios, otros datos,
+    observaciones) va cifrado en `contenido`, como un JSON.
+    Se cuelga de la persona, porque la declaración cubre todos sus cargos
+    aunque sea docente y preceptor a la vez.
+
+    Quedan sin cifrar solo los datos de control (persona, ciclo lectivo, estado
+    y fechas), para poder consultar quién presentó y quién no sin descifrar todo.
+    """
+
+    ESTADOS = [
+        ('borrador', 'Borrador'),
+        ('presentada', 'Presentada'),
+        ('observada', 'Observada'),
+        ('vigente', 'Vigente'),
+        ('vencida', 'Vencida'),
+    ]
+
+    persona = models.ForeignKey(
+        'Persona', on_delete=models.PROTECT, related_name='declaraciones_juradas'
+    )
+    ciclo_lectivo = models.PositiveSmallIntegerField()
+    estado = models.CharField(max_length=20, choices=ESTADOS, default='borrador')
+    fecha_presentacion = models.DateTimeField(null=True, blank=True)
+    revisada_por = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='declaraciones_revisadas',
+    )
+    fecha_revision = models.DateTimeField(null=True, blank=True)
+
+    contenido = EncryptedTextField(default=_contenido_vacio)
+
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'declaraciones_juradas'
+        unique_together = [('persona', 'ciclo_lectivo')]
+        verbose_name = 'Declaración jurada'
+        verbose_name_plural = 'Declaraciones juradas'
+
+    @property
+    def datos(self):
+        """El contenido descifrado, como diccionario."""
+        return json.loads(self.contenido) if self.contenido else {}
+
+    @datos.setter
+    def datos(self, valor):
+        self.contenido = json.dumps(valor, ensure_ascii=False)
+
+    def __str__(self):
+        return f"DDJJ {self.ciclo_lectivo} — {self.persona}"

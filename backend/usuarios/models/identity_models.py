@@ -1,8 +1,21 @@
+"""
+Grupo 1: identidad y autenticación.
+Ubicación: usuarios/models/identity_models.py
 
+- Persona es la que ya tenías (managed = False, datos cifrados, índice HMAC del DNI).
+  Se agrega fecha_nacimiento: ANTES de usar este archivo hay que crear la columna
+  en la tabla personas (ver el SQL de la respuesta).
+- Cuenta es nueva: une usuario y persona y controla el cambio de contraseña temporal.
+- Los roles siguen en el modelo Perfil que ya usás.
+"""
+from datetime import date
+
+from django.contrib.auth.models import User
 from django.db import models
+from django.utils import timezone
 
-from usuarios.utils.fields import EncryptedTextField
 from usuarios.utils.encryption import generate_dni_index
+from usuarios.utils.fields import EncryptedDateField, EncryptedTextField
 
 
 class Persona(models.Model):
@@ -27,6 +40,7 @@ class Persona(models.Model):
     cuil = EncryptedTextField(null=True, blank=True)
 
     # Información personal
+    fecha_nacimiento = EncryptedDateField(null=True, blank=True)
     lugar_nacimiento = EncryptedTextField(null=True, blank=True)
     nacionalidad = EncryptedTextField(null=True, blank=True)
     identidad_genero = EncryptedTextField(null=True, blank=True)
@@ -79,100 +93,6 @@ class Persona(models.Model):
 
         super().save(*args, **kwargs)
 
-    def __str__(self):
-        return f"Persona #{self.pk}"
-"""
-Grupo 1: identidad y autenticación.
-Ubicación sugerida: usuarios/models/identity_models.py
-(importalo en usuarios/models/__init__.py igual que los otros modelos)
-"""
-from datetime import date
-
-from django.contrib.auth.models import User
-from django.db import models
-from django.utils import timezone
-
-from usuarios.utils.fields import EncryptedDateField, EncryptedTextField
-from usuarios.utils.hashing import hash_dni
-
-
-# ---------------------------------------------------------------------------
-# Códigos de rol (los que se usan en los permisos)
-# ---------------------------------------------------------------------------
-ADMINISTRADOR = 'administrador'
-SECRETARIA = 'secretaria'
-DIRECCION = 'direccion'
-JEFATURA = 'jefatura'
-PRECEPTOR = 'preceptor'
-DOCENTE = 'docente'
-ALUMNO = 'alumno'
-FAMILIA = 'familia'
-
-ROLES_INICIALES = [
-    (ADMINISTRADOR, 'Administrador'),
-    (SECRETARIA, 'Secretaría'),
-    (DIRECCION, 'Dirección'),
-    (JEFATURA, 'Jefatura'),
-    (PRECEPTOR, 'Preceptor'),
-    (DOCENTE, 'Docente'),
-    (ALUMNO, 'Alumno'),
-    (FAMILIA, 'Familia'),
-    # Se agregan después: auxiliar, EMATP, EOE, bibliotecaria, etc.
-]
-
-
-class Persona(models.Model):
-    """
-    Datos personales de cualquier persona de la institución.
-    Existe aunque no tenga cuenta (por ejemplo, un alumno chico).
-    """
-
-    # Sin cifrar: se necesitan para listados, búsquedas y orden alfabético
-    nombre = models.CharField(max_length=100)
-    apellido = models.CharField(max_length=100)
-
-    # Cifrados
-    dni = EncryptedTextField()
-    cuil = EncryptedTextField(null=True, blank=True)
-    fecha_nacimiento = EncryptedDateField(null=True, blank=True)
-    telefono = EncryptedTextField(null=True, blank=True)
-    email = EncryptedTextField(null=True, blank=True)
-    calle = EncryptedTextField(null=True, blank=True)
-    numero_calle = EncryptedTextField(null=True, blank=True)
-    entre_calles = EncryptedTextField(null=True, blank=True)
-    piso = EncryptedTextField(null=True, blank=True)
-    letra_edificio = EncryptedTextField(null=True, blank=True)
-    letra_ph = EncryptedTextField(null=True, blank=True)
-
-    # Huella del DNI para buscar y garantizar que no se repita.
-    # Fernet da un resultado distinto cada vez, así que el DNI cifrado
-    # no sirve para buscar ni para unique=True.
-    dni_hash = models.CharField(max_length=64, unique=True, editable=False)
-
-    # Sin cifrar (no identifican por sí solos)
-    tipo_vivienda = models.CharField(max_length=50, blank=True)
-    municipio = models.CharField(max_length=100, blank=True)
-    localidad = models.CharField(max_length=100, blank=True)
-    partido = models.CharField(max_length=100, blank=True)
-    lugar_nacimiento = models.CharField(max_length=100, blank=True)
-    nacionalidad = models.CharField(max_length=50, blank=True, default='Argentina')
-    sexo = models.CharField(max_length=20, blank=True)
-    identidad_genero = models.CharField(max_length=20, blank=True)
-
-    activo = models.BooleanField(default=True)
-    fecha_creacion = models.DateTimeField(auto_now_add=True)
-    fecha_actualizacion = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = 'personas'
-        ordering = ['apellido', 'nombre']
-        verbose_name = 'Persona'
-        verbose_name_plural = 'Personas'
-
-    def save(self, *args, **kwargs):
-        self.dni_hash = hash_dni(self.dni)
-        super().save(*args, **kwargs)
-
     @property
     def edad(self):
         """La edad se calcula, no se guarda."""
@@ -185,7 +105,7 @@ class Persona(models.Model):
         )
 
     def __str__(self):
-        return f"{self.apellido}, {self.nombre}"
+        return f"Persona #{self.pk}"
 
 
 class Cuenta(models.Model):
@@ -211,43 +131,3 @@ class Cuenta(models.Model):
 
     def __str__(self):
         return f"Cuenta de {self.user.username}"
-
-
-class Rol(models.Model):
-    codigo = models.SlugField(max_length=50, unique=True)
-    nombre = models.CharField(max_length=100)
-    descripcion = models.TextField(blank=True)
-
-    class Meta:
-        db_table = 'roles'
-        verbose_name_plural = 'Roles'
-
-    def __str__(self):
-        return self.nombre
-
-
-def crear_roles_iniciales():
-    """Correr una vez (por ejemplo desde el shell) después de migrar."""
-    for codigo, nombre in ROLES_INICIALES:
-        Rol.objects.get_or_create(codigo=codigo, defaults={'nombre': nombre})
-
-
-class UsuarioRol(models.Model):
-    """Un usuario puede tener varios roles; cada asignación queda registrada."""
-
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='asignaciones_rol')
-    rol = models.ForeignKey(Rol, on_delete=models.PROTECT, related_name='asignaciones')
-    activo = models.BooleanField(default=True)
-    desde = models.DateTimeField(default=timezone.now)
-    hasta = models.DateTimeField(null=True, blank=True)
-    asignado_por = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name='roles_asignados',
-    )
-
-    class Meta:
-        db_table = 'usuarios_roles'
-        unique_together = [('user', 'rol')]
-
-    def __str__(self):
-        return f"{self.user.username} → {self.rol.nombre}"
