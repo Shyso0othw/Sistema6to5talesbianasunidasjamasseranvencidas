@@ -10,23 +10,24 @@ class EncryptedTextField(models.BinaryField):
     Guarda texto cifrado en BYTEA de PostgreSQL.
     Descifra automáticamente los valores al recuperarlos.
     """
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('editable', True)
+        super().__init__(*args, **kwargs)
 
     def get_prep_value(self, value):
         if value is None:
-            return None        # None sigue siendo NULL (la BD lo rechaza si es NOT NULL)
-        return encrypt_value(value)   # "" también se cifra, ya no se convierte a None
+            return None  # sigue siendo NULL; la base lo rechaza si la columna es NOT NULL
 
-
-        if value == "":
-            return None
-
+        # CAMBIO: antes acá había "if value == '': return None".
+        # Ahora la cadena vacía también se cifra como un valor real.
         return encrypt_value(value)
 
     def from_db_value(self, value, expression, connection):
         if value is None:
             return None
 
-        return decrypt_value(value)
+        # CAMBIO: psycopg2 devuelve memoryview; esto lo convierte a bytes
+        return decrypt_value(bytes(value))
 
     def to_python(self, value):
         if value is None or value == "":
@@ -35,7 +36,9 @@ class EncryptedTextField(models.BinaryField):
         if isinstance(value, str):
             return value
 
-        return decrypt_value(value)
+        return decrypt_value(bytes(value))
+
+
 class EncryptedDateField(EncryptedTextField):
     """
     Guarda fechas cifradas en BYTEA de PostgreSQL.
@@ -54,7 +57,7 @@ class EncryptedDateField(EncryptedTextField):
         if value is None:
             return None
 
-        return self.to_python(decrypt_value(value))
+        return self.to_python(decrypt_value(bytes(value)))
 
     def to_python(self, value):
         if value is None or value == "":
@@ -67,7 +70,7 @@ class EncryptedDateField(EncryptedTextField):
             return value
 
         if isinstance(value, (bytes, bytearray, memoryview)):
-            value = decrypt_value(value)
+            value = decrypt_value(bytes(value))
 
         if isinstance(value, str):
             try:

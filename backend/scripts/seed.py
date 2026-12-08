@@ -1,7 +1,7 @@
 """
 Script para insertar roles y usuarios de prueba en la base de datos.
-Ejecutar con: python manage.py shell < seed.py
-"""
+Ejecutar con: python  shell < seed.py
+"""manage.py
 import django
 import os
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend.settings')

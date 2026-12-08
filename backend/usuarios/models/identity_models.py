@@ -27,38 +27,40 @@ class Persona(models.Model):
     id_personas = models.BigAutoField(primary_key=True)
 
     # Identificación personal
-    nombre = EncryptedTextField(null=True, blank=True)
-    apellido = EncryptedTextField(null=True, blank=True)
-    dni = EncryptedTextField(null=True, blank=True)
+    nombre = EncryptedTextField(null=True, blank=True, db_column='nombre')
+    apellido = EncryptedTextField(null=True, blank=True, db_column='apellido')
+    dni = EncryptedTextField(null=True, blank=True, db_column='dni')
     dni_index = models.BinaryField(
         max_length=32,
         unique=True,
         null=True,
         blank=True,
         editable=False
+        db_column='dni_index',
     )
-    cuil = EncryptedTextField(null=True, blank=True)
+    cuil = EncryptedTextField(null=True, blank=True, db_column='cuil')
 
     # Información personal
-    fecha_nacimiento = EncryptedDateField(null=True, blank=True)
-    lugar_nacimiento = EncryptedTextField(null=True, blank=True)
-    nacionalidad = EncryptedTextField(null=True, blank=True)
-    identidad_genero = EncryptedTextField(null=True, blank=True)
-    sexo = EncryptedTextField(null=True, blank=True)
+    fecha_nacimiento = EncryptedDateField(null=True, blank=True, db_column='fecha_nacimiento')
+    lugar_nacimiento = EncryptedTextField(null=True, blank=True, db_column='lugar_nacimiento')
+    nacionalidad = EncryptedTextField(null=True, blank=True, db_column='nacionalidad')
+    identidad_genero = EncryptedTextField(null=True, blank=True, db_column='identidad_genero')
+    sexo = EncryptedTextField(null=True, blank=True, db_column='sexo')
+    estado_civil = EncryptedTextField(null=True, blank=True, db_column='Estado_Civil')
 
     # Domicilio
-    direccion = EncryptedTextField(null=True, blank=True)
-    localidad = EncryptedTextField(null=True, blank=True)
-    partido = EncryptedTextField(null=True, blank=True)
-    calle = EncryptedTextField(null=True, blank=True)
-    entre_calles = EncryptedTextField(null=True, blank=True)
-    tipo_vivienda = EncryptedTextField(null=True, blank=True)
-    piso_letra = EncryptedTextField(null=True, blank=True)
-    numero_calle = EncryptedTextField(null=True, blank=True)
+    direccion = EncryptedTextField(null=True, blank=True, db_column='direccion')
+    localidad = EncryptedTextField(null=True, blank=True, db_column='localidad')
+    partido = EncryptedTextField(null=True, blank=True, db_column='partido')
+    calle = EncryptedTextField(null=True, blank=True, db_column='calle')
+    entre_calles = EncryptedTextField(null=True, blank=True, db_column='entre_calles')
+    tipo_vivienda = EncryptedTextField(null=True, blank=True, db_column='tipo_vivienda')
+    piso_letra = EncryptedTextField(null=True, blank=True, db_column='piso_letra')
+    numero_calle = EncryptedTextField(null=True, blank=True, db_column='numero_calle')
 
     # Contacto
-    telefono = EncryptedTextField(null=True, blank=True)
-    correo = EncryptedTextField(null=True, blank=True)
+    telefono = EncryptedTextField(null=True, blank=True, db_column='telefono')
+    correo = EncryptedTextField(null=True, blank=True, db_column='correo')
 
     # Estado y auditoría
     activo = models.BooleanField(default=True)

@@ -5,69 +5,54 @@ from django.contrib.auth import authenticate
 from django.utils import timezone
 from usuarios.models import *
 
+class PersonaSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Persona
+        fields = '__all__'
+
+    def validate_cuil(self, value):
+
+        if not value:
+            return value
+
+        qs = Persona.objects.filter(cuil=value)
+
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+
+        if qs.exists():
+            raise serializers.ValidationError(
+                "Ya existe una persona con este CUIL."
+            )
+
+        return value
+
+
 class FamiliaSimpleSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Familia
-        fields = ['id', 'nombre', 'apellido', 'dni', 'telefono', 'email', 'relacion']
+        fields = '__all__'
 
-class AlumnoSerializer(serializers.ModelSerializer):
-    contacto_emergencia_telefono = serializers.CharField(max_length=53, trim_whitespace=False, required=False, allow_blank=True)
-    user_id = serializers.IntegerField(source='user.id', read_only=True, allow_null=True)
-    username = serializers.CharField(source='user.username', read_only=True, allow_null=True)
-    familias = FamiliaSimpleSerializer(many=True, read_only=True)
 
+class AlumnoCBSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Alumno
-        fields = [
-            'id',
-            'user_id',
-            'username',
-            'nombre',
-            'apellido',
-            'dni',
-            'cuil',
-            'fecha_nacimiento',
-            'año',
-            'division',
-            'grupo',
-            'calle',
-            'numero_calle',
-            'entre_calles',
-            'tipo_vivienda',
-            'piso',
-            'letra_edificio',
-            'letra_ph',
-            'municipio',
-            'telefonos_tutores',
-            'email',
-            'observaciones',
-            'lugar_nacimiento',
-            'nacionalidad',
-            'localidad',
-            'partido',
-            'sexo',
-            'identidad_genero',
-            'fecha_creacion',
-            'obra_social',
-            'numero_afiliado',
-            'grupo_sanguineo',
-            'factor_rh',
-            'alergias',
-            'medicacion',
-            'enfermedades_preexistentes',
-            'contacto_emergencia_nombre',
-            'contacto_emergencia_telefono',
-            'observaciones_salud',
-            'familias',
-        ]
-        read_only_fields = ['user', 'id', 'fecha_creacion', 'user_id', 'username']
+        model = AlumnoCB
+        fields = '__all__'
+
+
+class AlumnoCSSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AlumnoCS
+        fields = '__all__'
 
     def create(self, validated_data):
         validated_data['user'] = None
         return super().create(validated_data)
 
-    def validate_cuil(self, value):
-        if value and Alumno.objects.filter(cuil=value).exclude(id=self.instance.id if self.instance else None).exists():
+#revisar   def validate_cuil(self, value):
+        if value and AlumnoCB.persona.cuil(value).exclude(id=self.instance.id if self.instance else None).exists():
             raise serializers.ValidationError('Ya existe un alumno con este CUIL.')
         return value
 
@@ -100,15 +85,6 @@ class AlumnoSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError('Cada teléfono debe contener un número de hasta 53 caracteres.')
         return value
 
-class AlumnoUpdateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Alumno
-        fields = [
-            'obra_social', 'numero_afiliado', 'grupo_sanguineo', 'factor_rh',
-            'alergias', 'medicacion', 'enfermedades_preexistentes',
-            'contacto_emergencia_nombre', 'contacto_emergencia_telefono',
-            'observaciones_salud',
-        ]
 
 class CrearUsuarioAlumnoSerializer(serializers.Serializer):
     username = serializers.CharField()
@@ -156,11 +132,10 @@ class CrearUsuarioAlumnoSerializer(serializers.Serializer):
         return value
 
 class DocenteSerializer(serializers.ModelSerializer):
-    telefono = serializers.CharField(max_length=53, allow_blank=True, required=False, trim_whitespace=False)
+
     class Meta:
         model = Docente
         fields = '__all__'
-        read_only_fields = ['user', 'id', 'fecha_creacion']
 
     def validate_cuil(self, value):
         if value and Docente.objects.filter(cuil=value).exclude(id=self.instance.id if self.instance else None).exists():
@@ -168,14 +143,10 @@ class DocenteSerializer(serializers.ModelSerializer):
         return value
 
 class PreceptorSerializer(serializers.ModelSerializer):
-    telefono = serializers.CharField(max_length=53, allow_blank=True, required=False, trim_whitespace=False)
-    user_id = serializers.IntegerField(source='user.id', read_only=True)
-    username = serializers.CharField(source='user.username', read_only=True)
 
     class Meta:
         model = Preceptor
         fields = '__all__'
-        read_only_fields = ['user', 'id', 'fecha_creacion', 'user_id', 'username']
 
     def create(self, validated_data):
         # A personal record is independent of account provisioning.
@@ -200,11 +171,10 @@ class PreceptorSerializer(serializers.ModelSerializer):
         return instance
 
 class FamiliaSerializer(serializers.ModelSerializer):
-    telefono = serializers.CharField(max_length=53, allow_blank=True, required=False, trim_whitespace=False)
-    alumnos = AlumnoSerializer(many=True, read_only=True)
-    alumno_ids = serializers.ListField(
-        child=serializers.IntegerField(), write_only=True, required=False
-    )
+
+    class Meta:
+        model = Familia
+        fields = '__all__'
 
     def validate_cuil(self, value):
         if value and Familia.objects.filter(cuil=value).exclude(id=self.instance.id if self.instance else None).exists():
@@ -399,73 +369,6 @@ class CrearUsuarioPreceptorSerializer(serializers.Serializer):
             raise serializers.ValidationError(exc.messages)
         return value
 
-class PersonalStaffSerializer(serializers.ModelSerializer):
-    telefono = serializers.CharField(max_length=53, allow_blank=True, required=False, trim_whitespace=False)
-    class Meta:
-        model = PersonalStaff
-        fields = '__all__'
-        read_only_fields = ['user', 'id', 'fecha_creacion']
-
-    def update(self, instance, validated_data):
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-        instance.save()
-        
-        user = instance.user
-        if user:
-            user.first_name = validated_data.get('nombre', user.first_name)
-            user.last_name = validated_data.get('apellido', user.last_name)
-            user.save()
-            
-        return instance
-
-class CrearUsuarioPersonalStaffSerializer(serializers.Serializer):
-    username = serializers.CharField()
-    password = serializers.CharField(min_length=8)
-    personal_staff_id = serializers.IntegerField()
-    rol = serializers.CharField()
-
-    def validate_personal_staff_id(self, value):
-        if not PersonalStaff.objects.filter(id=value).exists():
-            raise serializers.ValidationError('El registro de personal no existe')
-        return value
-
-    def validate_username(self, value):
-        staff = PersonalStaff.objects.get(id=self.initial_data.get('personal_staff_id'))
-        if staff.user:
-            if User.objects.filter(username=value).exclude(id=staff.user.id).exists():
-                raise serializers.ValidationError('El nombre de usuario ya existe')
-        else:
-            if User.objects.filter(username=value).exists():
-                raise serializers.ValidationError('El nombre de usuario ya existe')
-        return value
-
-    def save(self):
-        data = self.validated_data
-        staff = PersonalStaff.objects.get(id=data['personal_staff_id'])
-        if staff.user:
-            user = staff.user
-            user.username = data['username']
-            user.set_password(data['password'])
-            user.first_name = staff.nombre
-            user.last_name = staff.apellido
-            user.save()
-        else:
-            user = User.objects.create_user(
-                username=data['username'],
-                password=data['password'],
-                first_name=staff.nombre,
-                last_name=staff.apellido
-            )
-            staff.user = user
-            staff.save(update_fields=['user'])
-        rol, _ = Rol.objects.get_or_create(nombre=data['rol'])
-        Perfil.objects.get_or_create(user=user, defaults={'rol': rol})
-        return staff
-
-    def validate_rol(self, value):
-        from usuarios.account_policy import validate_assigned_role
-        return validate_assigned_role(self.context['request'].user, value)
 
     def validate_password(self, value):
         from django.contrib.auth.password_validation import validate_password
