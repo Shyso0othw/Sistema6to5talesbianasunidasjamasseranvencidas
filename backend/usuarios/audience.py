@@ -1,7 +1,7 @@
 """One recipient policy for API lists, details, sockets and notifications."""
 from django.db.models import Q
 from django.utils import timezone
-from .models import Alumno, Curso, Comunicado, Evento
+from .models import AlumnoCB, AlumnoCS, Curso, Comunicado, Evento
 from .permissions import get_user_roles
 from .access import course_ids
 
@@ -16,9 +16,11 @@ def label(value):
     return str(value).replace('º','°').replace(' ','').lower()
 
 def assignments(user):
-    pairs = set(Curso.objects.filter(pk__in=course_ids(user)).values_list('año','division'))
-    pairs.update(Alumno.objects.filter(Q(user=user)|Q(familias__user=user)).values_list('año','division'))
-    return pairs
+    return set(
+        Curso.objects.filter(
+            pk__in=course_ids(user)
+        ).values_list('año', 'division')
+    )
 
 def receives(user, obj):
     if not user.is_active:
