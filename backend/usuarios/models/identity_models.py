@@ -3,8 +3,8 @@ Grupo 1: identidad y autenticación.
 Ubicación: usuarios/models/identity_models.py
 
 - Persona es la que ya tenías (managed = False, datos cifrados, índice HMAC del DNI).
-  Se agrega fecha_nacimiento: ANTES de usar este archivo hay que crear la columna
-  en la tabla personas (ver el SQL de la respuesta).
+- Se agrega fecha_nacimiento: ANTES de usar este archivo hay que crear la columna
+en la tabla personas (ver el SQL de la respuesta).
 - Cuenta es nueva: une usuario y persona y controla el cambio de contraseña temporal.
 - Los roles siguen en el modelo Perfil que ya usás.
 """
@@ -35,7 +35,7 @@ class Persona(models.Model):
         unique=True,
         null=True,
         blank=True,
-        editable=False
+        editable=False,
         db_column='dni_index',
     )
     cuil = EncryptedTextField(null=True, blank=True, db_column='cuil')

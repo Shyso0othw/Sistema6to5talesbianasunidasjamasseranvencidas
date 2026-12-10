@@ -214,7 +214,7 @@
  .../rest_framework/js/jquery-3.7.1.min.js          |     0
  .../rest_framework/js/load-ajax-form.js            |     0
  .../staticfiles/rest_framework/js/prettify-min.js  |     0
- .../supabase/.temp/linked-project.json             |     0
+ ...//.temp/linked-project.json             |     0
  .../backend => backend}/usuarios/__init__.py       |     0
  .../usuarios/__pycache__/__init__.cpython-313.pyc  |   Bin [31m150[m -> [32m0[m bytes
  .../usuarios/__pycache__/access.cpython-313.pyc    |   Bin [31m12616[m -> [32m0[m bytes

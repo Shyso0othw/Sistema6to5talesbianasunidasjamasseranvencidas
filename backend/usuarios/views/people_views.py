@@ -17,13 +17,13 @@ import json
 from usuarios.models import *
 from usuarios.serializers import *
 from usuarios.ws_utils import *
-from usuarios.permissions import CanManageUsers, CanManagePersonalStaff
+from usuarios.permissions import CanManageUsers
 from usuarios.access import PeopleScopeMixin, ScopedDetailMixin
 from usuarios.account_policy import validate_assigned_role, require_target
 
 class AlumnoListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
-    queryset = Alumno.objects.all().order_by('apellido', 'nombre')
-    serializer_class = AlumnoSerializer
+    queryset = AlumnoCB.objects.all()
+    serializer_class = AlumnoCBSerializer
 
     def get_permissions(self):
         if self.request.method == 'POST':
@@ -57,8 +57,8 @@ class AlumnoListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
             )
 
 class AlumnoDetailView(ScopedDetailMixin, PeopleScopeMixin, generics.RetrieveUpdateDestroyAPIView):
-    queryset = Alumno.objects.all()
-    serializer_class = AlumnoSerializer
+    queryset = AlumnoCB.objects.all()
+    serializer_class = AlumnoCBSerializer
 
     def get_permissions(self):
         if self.request.method in ('PATCH', 'PUT', 'DELETE'):
@@ -74,7 +74,15 @@ class CrearUsuarioAlumnoView(APIView):
     def post(self, request, *args, **kwargs):
         role = 'estudiante'
         validate_assigned_role(request.user, role)
-        record = get_object_or_404(Alumno, pk=request.data.get('alumno_id'))
+        record = (
+            AlumnoCB.objects.filter(
+                pk=request.data.get('alumno_id')
+            ).first()
+            or
+            AlumnoCS.objects.filter(
+                pk=request.data.get('alumno_id')
+            ).first()
+)
         if kwargs.get('pk') and str(record.pk) != str(kwargs['pk']):
             raise serializers.ValidationError('El ID de la ruta y el registro deben coincidir.')
         require_target(request.user, record)
@@ -82,10 +90,13 @@ class CrearUsuarioAlumnoView(APIView):
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
             instance = serializer.save()
-        return Response(AlumnoSerializer(instance, context={'request': request}).data, status=201)
+        return Response(AlumnoCBSerializer(instance, context={'request': request}).data, status=201)
 
 class PreceptorListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
-    queryset = Preceptor.objects.all().order_by('apellido', 'nombre')
+    queryset = Preceptor.objects.all().order_by(
+    'persona__apellido',
+    'persona__nombre'
+)
     serializer_class = PreceptorSerializer
 
     def get_permissions(self):
@@ -145,7 +156,7 @@ class CrearUsuarioPreceptorView(APIView):
         return Response(PreceptorSerializer(instance, context={'request': request}).data, status=201)
 
 class DocenteListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
-    queryset = Docente.objects.all().order_by('apellido', 'nombre')
+    queryset = Docente.objects.all().order_by('persona__apellido', 'persona__nombre')
     serializer_class = DocenteSerializer
 
     def get_permissions(self):
@@ -206,7 +217,7 @@ class CrearUsuarioDocenteView(APIView):
         return Response(DocenteSerializer(instance, context={'request': request}).data, status=201)
 
 class FamiliaListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
-    queryset = Familia.objects.all().order_by('apellido', 'nombre')
+    queryset = Familia.objects.all().order_by('persona__apellido', 'persona__nombre')
     serializer_class = FamiliaSerializer
 
     def get_permissions(self):
@@ -263,32 +274,6 @@ class CrearUsuarioFamiliaView(APIView):
             instance = serializer.save()
         return Response(FamiliaSerializer(instance, context={'request': request}).data, status=201)
 
-class PersonalStaffListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
-    queryset = PersonalStaff.objects.all().order_by('apellido', 'nombre')
-    serializer_class = PersonalStaffSerializer
-
-    def get_permissions(self):
-        if self.request.method == 'POST':
-            return [CanManagePersonalStaff()]
-        return [permissions.IsAuthenticated()]
-
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        self.perform_create(serializer)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-
-class PersonalStaffDetailView(ScopedDetailMixin, PeopleScopeMixin, generics.RetrieveUpdateDestroyAPIView):
-    queryset = PersonalStaff.objects.all()
-    serializer_class = PersonalStaffSerializer
-
-    def get_permissions(self):
-        if self.request.method in ['PUT', 'PATCH', 'DELETE']:
-            return [CanManagePersonalStaff()]
-        return [permissions.IsAuthenticated()]
-
-class CrearUsuarioPersonalStaffView(APIView):
-    permission_classes = [CanManagePersonalStaff]
 
     def post(self, request, *args, **kwargs):
         role = request.data.get('rol')

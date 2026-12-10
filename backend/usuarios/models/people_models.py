@@ -9,6 +9,39 @@ from django.core.exceptions import ValidationError
 
 # Using string references for relations to avoid circular imports (e.g. 'Alumno' instead of Alumno)
 
+class Usuario(models.Model):
+
+    id_usuario = models.BinaryField(
+        primary_key=True,
+        db_column='Id_Usuarios'
+    )
+
+    username = EncryptedTextField(
+        db_column='Username'
+    )
+
+    password_hash = EncryptedTextField(
+        db_column='password_hash',
+        null=True,
+        blank=True
+    )
+
+    rol = models.CharField(
+        max_length=50,
+        db_column='Rol'
+    )
+
+    auth_user_id = models.UUIDField(
+        db_column='auth_user_id',
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+        db_table = 'usuarios'
+        managed = False
+
+
 class AlumnoCB(models.Model):
     id_alumno_cb = models.BinaryField(primary_key=True, db_column='Id_Alumnos_CB')
     user_alumno_cb = models.BinaryField(db_column='User_alumno_cb')

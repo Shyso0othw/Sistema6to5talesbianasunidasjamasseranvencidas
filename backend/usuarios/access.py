@@ -4,7 +4,7 @@ import re
 from django.db.models import Q
 from django.conf import settings
 from rest_framework.exceptions import PermissionDenied
-from usuarios.models import Alumno, Curso, Docente, Familia
+from usuarios.models import AlumnoCB, AlumnoCS , Curso, Docente, Familia
 from usuarios.permissions import get_user_roles
 
 ADMIN_ROLES = {'admin','director','vicedirector','secretario'}
@@ -48,18 +48,10 @@ def course_ids(user):
     return ids
 
 def assigned_students(user):
-    qs = Alumno.objects.none()
-    if administrative(user): return Alumno.objects.all()
-    query = Q(pk__in=[])
-    for year,division in Curso.objects.filter(pk__in=course_ids(user)).values_list('año','division'):
-        query |= Q(año=year,division__iexact=division)
-    return Alumno.objects.filter(query)
+    return AlumnoCB.objects.none()
 
 def visible_students(user):
-    if not active(user): return Alumno.objects.none()
-    if administrative(user) or get_user_roles(user) & {'eoe'}: return Alumno.objects.all()
-    return Alumno.objects.filter(Q(user=user) | Q(familias__user=user) |
-        Q(pk__in=assigned_students(user).values('pk'))).distinct()
+    return AlumnoCB.objects.none()
 
 def academic_scope(user, model):
     qs = model.objects.filter(estudiante__in=visible_students(user))
@@ -113,7 +105,7 @@ class PeopleScopeMixin:
     def get_queryset(self):
         qs = super().get_queryset()
         user = self.request.user
-        if qs.model == Alumno:
+        if qs.model in (AlumnoCB, AlumnoCS):
             return qs.filter(pk__in=visible_students(user).values('pk'))
         if administrative(user):
             return qs

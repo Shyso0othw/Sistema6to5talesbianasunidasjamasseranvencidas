@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from django.utils import timezone
 from usuarios.models import *
-from .people_serializers import AlumnoSerializer, DocenteSerializer, PreceptorSerializer, FamiliaSerializer, PersonalStaffSerializer
+from .people_serializers import AlumnoCBSerializer,AlumnoCSSerializer, DocenteSerializer, PreceptorSerializer, FamiliaSerializer
 
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
@@ -73,45 +73,59 @@ class PerfilUsuarioSerializer(serializers.ModelSerializer):
         except Exception:
             return ['sin_rol']
 
-    def get_perfil_especifico(self, obj):
+def get_perfil_especifico(self, obj):
+
+    try:
+        perfil = obj.perfil
+        rol = perfil.rol.nombre
+
+    except Exception:
+        return None
+
+    if rol == 'estudiante':
+        return None
+
+    elif rol in (
+        'profesor',
+        'jefe_area',
+        'jefe_departamento'
+    ):
         try:
-            perfil = obj.perfil
-            rol = perfil.rol.nombre
+            docente = obj.docente
+            return DocenteSerializer(docente).data
         except Exception:
             return None
 
-        if rol == 'estudiante':
-            try:
-                alumno = obj.alumno
-                return AlumnoSerializer(alumno).data
-            except Exception:
-                return None
-        elif rol in ('profesor', 'jefe_area', 'jefe_departamento'):
-            try:
-                docente = obj.docente
-                return DocenteSerializer(docente).data
-            except Exception:
-                return None
-        elif rol in ('preceptor', 'jefe_preceptores'):
-            try:
-                preceptor = obj.preceptor
-                return PreceptorSerializer(preceptor).data
-            except Exception:
-                return None
-        elif rol == 'familia':
-            try:
-                familia = obj.familia
-                return FamiliaSerializer(familia).data
-            except Exception:
-                return None
-        elif rol in ('directivo', 'secretaria', 'eoe', 'ematp', 'auxiliar', 'bibliotecario', 'director', 'secretario'):
-            try:
-                staff = obj.personal_staff
-                return PersonalStaffSerializer(staff).data
-            except Exception:
-                return None
+    elif rol in (
+        'preceptor',
+        'jefe_preceptores'
+    ):
+        try:
+            preceptor = obj.preceptor
+            return PreceptorSerializer(preceptor).data
+        except Exception:
+            return None
 
+    elif rol == 'familia':
+        try:
+            familia = obj.familia
+            return FamiliaSerializer(familia).data
+        except Exception:
+            return None
+
+    elif rol in (
+        'directivo',
+        'secretaria',
+        'eoe',
+        'ematp',
+        'auxiliar',
+        'bibliotecario',
+        'director',
+        'secretario',
+    ):
         return None
+
+    return None
 
 class CrearUsuarioSimpleSerializer(serializers.Serializer):
     nombre = serializers.CharField()

@@ -1,6 +1,8 @@
+from urllib import request
+
 from rest_framework import permissions
 from django.contrib.auth.models import User
-from .models import Alumno
+from .models import AlumnoCB, AlumnoCS
 
 
 def get_user_roles(user):
@@ -155,8 +157,11 @@ class IsOwnerOrAdmin(permissions.BasePermission):
         user_roles = get_user_roles(request.user)
         if 'admin' in user_roles or 'secretario' in user_roles:
             return True
-        if hasattr(obj, 'user') and obj.user == request.user:
-            return True
+        if hasattr(obj, 'user') and isinstance(
+            obj,
+            (AlumnoCB, AlumnoCS)
+        ):
+            return obj.user == request.user
         if hasattr(obj, 'creado_por') and obj.creado_por == request.user:
             return True
         if hasattr(obj, 'remitente') and obj.remitente == request.user:
@@ -180,12 +185,26 @@ class IsStudentOwnerOrAcademic(permissions.BasePermission):
     - El usuario es el propio alumno (estudiante)
     - El usuario es familia del alumno
     """
-
     def has_object_permission(self, request, view, obj):
+
         from .access import academic_scope, visible_students
-        if isinstance(obj, Alumno):
-            return visible_students(request.user).filter(pk=obj.pk).exists()
-        return academic_scope(request.user, type(obj)).filter(pk=obj.pk).exists()
+
+        if isinstance(
+            obj,
+            (AlumnoCB, AlumnoCS)
+        ):
+            return visible_students(
+                request.user
+            ).filter(
+                pk=obj.pk
+            ).exists()
+
+        return academic_scope(
+            request.user,
+            type(obj)
+        ).filter(
+            pk=obj.pk
+        ).exists()
 
 
 def check_can_chat(remitente, destinatario):
