@@ -1,0 +1,10 @@
+﻿rest_framework FOUND
+channels FOUND
+channels_redis FOUND
+corsheaders FOUND
+django FOUND
+cryptography MISSING
+daphne MISSING
+autobahn MISSING
+twisted MISSING
+rest_framework_simplejwt FOUND
