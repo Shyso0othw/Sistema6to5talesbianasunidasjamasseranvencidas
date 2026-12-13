@@ -1,0 +1,14 @@
+﻿python.exe : Traceback (most recent call last):
+En línea: 15 Carácter: 1659
++ ... '.pycache'; & '.\.venv\Scripts\python.exe' -c "import django; print(' ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<string>", line 1, in <module>
+    import django; print('django ok')
+    ^^^^^^^^^^^^^
+  File "C:\Users\Usuario\Desktop\lesbianasunidasjamasseranvencidas\Sistema6to5talesbianasunidasjamasseranvencidas-Backe
+nd\backend\.venv\Lib\site-packages\django\__init__.py", line 1, in <module>
+    from django.utils.version import get_version
+ModuleNotFoundError: No module named 'django.utils'

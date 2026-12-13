@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/Flor%20wachina%20en%20violeta.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Santa Rosa de la Merced</title>
+    <script>if (!window.location.pathname.startsWith('/maquetado')) window.location.replace('/maquetado');</script>
+    <script src="/assets/calendar-date-guard.js"></script>
+    <script type="module" crossorigin src="/assets/index-BvivevNB.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BvNtWInU.css">
+    <style>
+      main.ml-login {
+        background-image: url("/assets/login-fondo-violeta.png");
+        background-position: center;
+        background-size: cover;
+        padding-top: 40px;
+        padding-bottom: 40px;
+      }
+
+      main.ml-login > section.ml-capsula {
+        --ml-marco-offset: clamp(5px, 1.6vw, 8px);
+        width: min(100%, 520px);
+        min-height: 820px;
+        padding-inline: clamp(48px, 15vw, 90px);
+        background: linear-gradient(
+          160deg,
+          rgba(255, 255, 255, 0.9),
+          rgba(243, 232, 255, 0.88)
+        );
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        isolation: isolate;
+        border: 0;
+        border-radius: 0;
+        -webkit-mask-image: url("/assets/login-forma-mask-hq.png");
+        mask-image: url("/assets/login-forma-mask-hq.png");
+        -webkit-mask-position: calc(50% + var(--ml-marco-offset)) center;
+        mask-position: calc(50% + var(--ml-marco-offset)) center;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+      }
+
+      main.ml-login > section.ml-capsula::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        background: url("/assets/login-forma-borde-hq.png")
+          calc(50% + var(--ml-marco-offset)) center / 100% 100% no-repeat;
+        pointer-events: none;
+      }
+
+      main.ml-login > section.ml-capsula > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      main.ml-login > .ml-pie {
+        display: none;
+      }
+
+      @media (max-width: 600px) {
+        main.ml-login {
+          padding-top: 90px;
+          padding-bottom: 80px;
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+
+      }
+
+      .mq-app .mq-barra {
+        transition:
+          width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          margin-right 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 220ms ease;
+        scrollbar-width: none;
+      }
+
+      .mq-app .mq-barra nav {
+        overflow-x: hidden;
+        scrollbar-width: none;
+      }
+
+      .mq-app .mq-barra::-webkit-scrollbar,
+      .mq-app .mq-barra nav::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+
+      .mq-app .mq-barra button > span {
+        display: inline-block;
+        max-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        transition:
+          max-width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 120ms ease;
+      }
+
+      .mq-app .mq-barra-expandida button > span {
+        max-width: 120px;
+        opacity: 1;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .mq-app .mq-barra:hover {
+          z-index: 4;
+          width: 168px;
+          margin-right: -106px;
+          box-shadow: 8px 0 24px rgba(123, 44, 191, 0.12);
+        }
+
+        .mq-app .mq-barra:hover button {
+          justify-content: flex-start;
+          gap: 10px;
+          width: 100%;
+          padding-inline: 12px;
+        }
+
+        .mq-app .mq-barra:hover button > span {
+          display: inline-block;
+          max-width: 120px;
+          font-size: 12px;
+          opacity: 1;
+        }
+      }
+
+      @media (width <= 700px) and (hover: hover) and (pointer: fine) {
+        .mq-app .mq-barra:hover {
+          width: 136px;
+          margin-right: -84px;
+        }
+
+        .mq-app .mq-barra:hover button {
+          gap: 6px;
+          padding-inline: 4px;
+        }
+
+        .mq-app .mq-barra:hover button > span {
+          max-width: 100px;
+          font-size: 10px;
+        }
+
+        .mq-app .mq-barra:hover button > svg {
+          flex-shrink: 0;
+          width: 18px;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="/assets/responsive-fixes.css" />
+    <script defer src="/assets/familia-fixes.js"></script>
+    <script defer src="/assets/notification-fixes.js"></script>
+    <script defer src="/assets/role-nav.js"></script>
+    <script type="module" src="/assets/role-screens-mount.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

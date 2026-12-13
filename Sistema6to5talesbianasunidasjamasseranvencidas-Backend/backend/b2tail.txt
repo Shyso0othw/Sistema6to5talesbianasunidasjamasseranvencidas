@@ -1,0 +1,6 @@
+﻿Using cached pyopenssl-26.3.0-py3-none-any.whl (56 kB)
+Using cached cffi-2.0.0-cp313-cp313-win_amd64.whl (183 kB)
+Using cached service_identity-26.1.0-py3-none-any.whl (11 kB)
+Installing collected packages: service-identity, pyOpenSSL, cryptography, cffi
+
+Successfully installed cffi-2.0.0 cryptography-49.0.0 pyOpenSSL-26.3.0 service-identity-26.1.0

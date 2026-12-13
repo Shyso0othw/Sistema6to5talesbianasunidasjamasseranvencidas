@@ -1,0 +1,21 @@
+﻿python.exe :   File "<string>", line 1
+En línea: 15 Carácter: 1605
++ ... M = 'dumb'; & '.\.venv\Scripts\python.exe' -B -c "import importlib.ut ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  File "<string>", line 1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    import importlib.util as u; mods=['Django','asgiref','attrs','autobahn','Automat','cbor2','cffi','channels','channe
+ls_redis','constantly','cryptography','daphne','corsheaders','rest_framework','rest_framework_simplejwt','hyperlink','i
+dna','incremental','msgpack','packaging','psycopg2','ubjson','pycparser','jwt','pymysql','OpenSSL','redis','service_ide
+ntity','sqlparse','twisted','txaio','typing_extensions','tzdata','ujson','whitenoise','zope.interface','pywebpush','dot
+env','requests','certifi','urllib3','aiohttp','http_ece','py_vapid','multidict','propcache','yarl','frozenlist','aiosig
+nal','aiohappyeyeballs','charset_normalizer'];\nmissing=[m for m in mods if u.find_spec(m) is 
+None];\nprint('MISSING:', missing)
+                                                                                                                       
+                                                                                                                       
+                                                                                                                       
+                                                                                                                       
+                                                                                                                       
+                                               ^
+SyntaxError: unexpected character after line continuation character

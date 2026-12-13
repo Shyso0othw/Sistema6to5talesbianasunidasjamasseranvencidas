@@ -1,0 +1,9 @@
+﻿six FOUND
+django FOUND
+cryptography MISSING
+daphne MISSING
+channels MISSING
+psycopg2 FOUND
+rest_framework MISSING
+autobahn MISSING
+twisted MISSING

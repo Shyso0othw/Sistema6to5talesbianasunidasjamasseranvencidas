@@ -1,0 +1,285 @@
+======================================================================
+TABLA personas  (0 filas)
+  Columnas (nombre | tipo | admite NULL | valor por defecto):
+    id_personas | bigint | NO | None
+    nombre | bytea | YES | None
+    apellido | bytea | YES | None
+    dni | bytea | YES | None
+    dni_index | bytea | YES | None
+    cuil | bytea | YES | None
+    lugar_nacimiento | bytea | YES | None
+    nacionalidad | bytea | YES | None
+    identidad_genero | bytea | YES | None
+    sexo | bytea | YES | None
+    direccion | bytea | YES | None
+    localidad | bytea | YES | None
+    partido | bytea | YES | None
+    calle | bytea | YES | None
+    entre_calles | bytea | YES | None
+    tipo_vivienda | bytea | YES | None
+    piso_letra | bytea | YES | None
+    numero_calle | bytea | YES | None
+    telefono | bytea | YES | None
+    correo | bytea | YES | None
+    activo | boolean | NO | true
+    created_at | timestamp with time zone | NO | now()
+    updated_at | timestamp with time zone | NO | now()
+    fecha_nacimiento | bytea | YES | None
+  Claves y restricciones:
+    personas_pkey: PRIMARY KEY (id_personas)
+    personas_dni_index_key: UNIQUE (dni_index)
+======================================================================
+TABLA alumnos_cb  (2 filas)
+  Columnas (nombre | tipo | admite NULL | valor por defecto):
+    Id_Alumnos_CB | bytea | NO | None
+    User_alumno_cb | bytea | NO | None
+    Nombre | bytea | NO | None
+    Apellido | bytea | NO | None
+    Id_cursos | bytea | YES | None
+    Turno | USER-DEFINED | NO | None
+    Grupo | USER-DEFINED | NO | None
+    Fecha_Admision | date | NO | None
+    Distrito_Escolar | bytea | NO | None
+    Numero_Legajo | bytea | NO | None
+    DNI | bytea | NO | None
+    Identidad_Genero | character varying | NO | None
+    Sexo | character varying | NO | None
+    Lugar_Nacimiento | character varying | NO | None
+    Nacionalidad | character varying | NO | None
+    Procedencia | character varying | NO | None
+    Direccion | bytea | NO | None
+    Localidad | character varying | NO | None
+    Partido | character varying | NO | None
+    Observaciones_Salud | bytea | YES | None
+    Id_Ficha_Salud | bytea | YES | None
+    Fecha_Nacimiento | date | NO | None
+    Edad | character | NO | None
+    Telefono | bytea | NO | None
+    Correo_Electronico | bytea | NO | None
+    Id_Horarios_CB | bytea | YES | None
+    Id_Preceptores | bytea | YES | None
+    Id_Usuario | bytea | YES | None
+    Id_Familias | bytea | YES | None
+    Id_Eventos | integer | YES | None
+  Claves y restricciones:
+    fk_alumcb_curso: FOREIGN KEY ("Id_cursos") REFERENCES cursos("Id_Curso")
+    fk_alumcb_eventos: FOREIGN KEY ("Id_Eventos") REFERENCES calendario_eventos("Id_Evento")
+    fk_alumcb_fam: FOREIGN KEY ("Id_Familias") REFERENCES familias("Id_familias")
+    fk_alumcb_ficha: FOREIGN KEY ("Id_Ficha_Salud") REFERENCES ficha_de_salud("Id_Ficha")
+    fk_alumcb_horarios: FOREIGN KEY ("Id_Horarios_CB") REFERENCES horarios_cb("ID_Horarios_CB")
+    fk_alumcb_preces: FOREIGN KEY ("Id_Preceptores") REFERENCES preceptores("Id_Preceptor")
+    fk_alumcb_user: FOREIGN KEY ("Id_Usuario") REFERENCES usuarios("Id_Usuarios")
+    alumnos_cb_pkey: PRIMARY KEY ("Id_Alumnos_CB")
+======================================================================
+TABLA alumnos_cs  (0 filas)
+  Columnas (nombre | tipo | admite NULL | valor por defecto):
+    Id_Alumnos_CS | bytea | NO | None
+    User_Alumno_cs | bytea | NO | None
+    Nombre | bytea | NO | None
+    Apellido | bytea | NO | None
+    Id_cursos | bytea | NO | None
+    Grupo | USER-DEFINED | NO | None
+    Fecha_Admision | date | NO | None
+    Distrito_Escolar | bytea | NO | None
+    Numero_Legajo | bytea | NO | None
+    DNI | bytea | NO | None
+    Lugar_Nacimiento | character varying | NO | None
+    Nacionalidad | character varying | NO | 'Argentina'::character varying
+    Procedencia | character varying | NO | None
+    Direccion | bytea | NO | None
+    Localidad | character varying | NO | None
+    Partido | character varying | NO | None
+    Fecha_Nacimiento | date | NO | None
+    Edad | character | NO | None
+    Identidad_Genero | character varying | NO | None
+    Sexo | character varying | NO | None
+    Observaciones_Salud | bytea | YES | None
+    Id_Ficha_Salud | bytea | YES | None
+    Telefono | bytea | NO | None
+    Correo_Electronico | bytea | NO | None
+    Id_Horarios_CS | bytea | YES | None
+    Id_Preceptores | bytea | YES | None
+    Id_Usuario | bytea | NO | None
+    Id_Familias | bytea | YES | None
+    Id_Eventos | integer | YES | None
+  Claves y restricciones:
+    fk_alumcs_cursos: FOREIGN KEY ("Id_cursos") REFERENCES cursos("Id_Curso")
+    fk_alumcs_eventos: FOREIGN KEY ("Id_Eventos") REFERENCES calendario_eventos("Id_Evento")
+    fk_alumcs_fam: FOREIGN KEY ("Id_Familias") REFERENCES familias("Id_familias")
+    fk_alumcs_ficha: FOREIGN KEY ("Id_Ficha_Salud") REFERENCES ficha_de_salud("Id_Ficha")
+    fk_alumcs_horarios: FOREIGN KEY ("Id_Horarios_CS") REFERENCES horarios_cs(id_horarios_cs)
+    fk_alumcs_preces: FOREIGN KEY ("Id_Preceptores") REFERENCES preceptores("Id_Preceptor")
+    fk_alumcs_user: FOREIGN KEY ("Id_Usuario") REFERENCES usuarios("Id_Usuarios")
+    alumnos_cs_pkey: PRIMARY KEY ("Id_Alumnos_CS")
+======================================================================
+TABLA familias  (0 filas)
+  Columnas (nombre | tipo | admite NULL | valor por defecto):
+    Id_familias | bytea | NO | None
+    User_familias | bytea | NO | None
+    Nombre | character varying | NO | None
+    Apellido | character varying | NO | None
+    DNI | bytea | NO | None
+    Direccion | bytea | NO | None
+    Localidad | character varying | NO | None
+    Partido | character varying | NO | None
+    Ocupacion | bytea | NO | None
+    Correo_Electronico | bytea | NO | None
+    Telefono | bytea | NO | None
+    Id_Alumnos_CB | bytea | YES | None
+    Id_Alumnos_CS | bytea | YES | None
+    Id_Usuario | bytea | NO | None
+  Claves y restricciones:
+    fk_fam_alumcb: FOREIGN KEY ("Id_Alumnos_CB") REFERENCES alumnos_cb("Id_Alumnos_CB")
+    fk_fam_alumcs: FOREIGN KEY ("Id_Alumnos_CS") REFERENCES alumnos_cs("Id_Alumnos_CS")
+    fk_fam_user: FOREIGN KEY ("Id_Usuario") REFERENCES usuarios("Id_Usuarios")
+    familias_pkey: PRIMARY KEY ("Id_familias")
+======================================================================
+TABLA ficha_de_salud  (0 filas)
+  Columnas (nombre | tipo | admite NULL | valor por defecto):
+    Id_Ficha | bytea | NO | None
+    Posee_Obra_Social | bytea | NO | None
+    Obra_Social | bytea | NO | None
+    Nro_Afiliado | bytea | NO | None
+    Asma_Broncoespasmos | bytea | NO | None
+    Celiaquía | bytea | NO | None
+    Problemas_Cardiacos | bytea | NO | None
+    Diabetes | bytea | NO | None
+    Presion_Arterial_Elevada | bytea | NO | None
+    Convulsiones | bytea | NO | None
+    Alteraciones_Sanguineas | bytea | NO | None
+    Quemaduras_Moderadas_o_Severas | bytea | NO | None
+    Falta_Funcionamiento_Organo | bytea | NO | None
+    Enfermedad_Oncohematologica | bytea | NO | None
+    Inmunodeficiencias | bytea | NO | None
+    Fracturas_Luxaciones_Lesiones | bytea | NO | None
+    Problemas_Huesos_Articulaciones | bytea | NO | None
+    Traumatismo_Craneo | bytea | NO | None
+    Problemas_de_Piel | bytea | NO | None
+    Otros | bytea | NO | None
+    Id_Alumnos_CB | bytea | YES | None
+    Id_Alumnos_CS | bytea | YES | None
+    Id_Familias | bytea | YES | None
+  Claves y restricciones:
+    fk_ficha_alumcb: FOREIGN KEY ("Id_Alumnos_CB") REFERENCES alumnos_cb("Id_Alumnos_CB")
+    fk_ficha_alumcs: FOREIGN KEY ("Id_Alumnos_CS") REFERENCES alumnos_cs("Id_Alumnos_CS")
+    fk_ficha_fam: FOREIGN KEY ("Id_Familias") REFERENCES familias("Id_familias")
+    ficha_de_salud_pkey: PRIMARY KEY ("Id_Ficha")
+======================================================================
+TABLA preceptores  (0 filas)
+  Columnas (nombre | tipo | admite NULL | valor por defecto):
+    Id_Preceptor | bytea | NO | None
+    User_preceptor | bytea | NO | None
+    Nombre | bytea | NO | None
+    Apellido | bytea | NO | None
+    CUIL | bytea | NO | None
+    Lugar_Nacimiento | bytea | NO | None
+    Nacionalidad | character varying | NO | None
+    Estado_Civil | character varying | NO | None
+    Identidad_Genero | character varying | NO | None
+    Sexo | character varying | NO | None
+    Direccrion | bytea | NO | None
+    Localidad | character varying | NO | None
+    Partido | character varying | NO | None
+    Id_Declaracion_Jurada | bytea | YES | None
+    Fecha_de_Ingreso | date | NO | None
+    Estado | bytea | NO | None
+    Cargo | USER-DEFINED | YES | None
+    Reemplaza_a | bytea | YES | None
+    Tipo_de_Licencia | bytea | YES | None
+    Motivo_De_Licencia | bytea | YES | None
+    Fecha_Inicio_Licencia | date | YES | None
+    Fecha_Fin_Licencia | date | YES | None
+    Horario_Atencion | integer | NO | None
+    Designacion | bytea | NO | None
+    Titulos_Habilitantes | bytea | NO | None
+    Telefono | bytea | NO | None
+    Correo_Electronico_ABC | bytea | NO | None
+    Id_Usuario | bytea | NO | None
+  Claves y restricciones:
+    fk_preces_decla: FOREIGN KEY ("Id_Declaracion_Jurada") REFERENCES legacy_declaracion_jurada("Id_Declaracion")
+    fk_preces_user: FOREIGN KEY ("Id_Usuario") REFERENCES usuarios("Id_Usuarios")
+    preceptores_pkey: PRIMARY KEY ("Id_Preceptor")
+======================================================================
+TABLA profesores  (0 filas)
+  Columnas (nombre | tipo | admite NULL | valor por defecto):
+    Id_Profesores | bytea | NO | None
+    User_profe | bytea | NO | None
+    Nombre | bytea | NO | None
+    Apellido | bytea | NO | None
+    CUIL | bytea | NO | None
+    Fecha_Nacimiento | date | NO | None
+    Lugar_Nacimiento | bytea | NO | None
+    Nacionalidad | bytea | NO | None
+    Estado_Civil | character varying | NO | None
+    Identidad_Genero | character varying | NO | None
+    Sexo | character varying | NO | None
+    Direccion | bytea | NO | None
+    Localidad | character varying | NO | None
+    Partido | character varying | NO | None
+    Id_Declaracion_jurada | bytea | YES | None
+    CodAsi | bytea | NO | None
+    CodEsp | bytea | NO | None
+    Tipo_Listado | bytea | NO | None
+    Fecha_Ingreso | date | NO | None
+    Cargo_al_Ingresar | bytea | NO | None
+    Listado_al_Ingresar | bytea | NO | None
+    Estado | bytea | NO | None
+    Situacion_Revista | bytea | NO | None
+    Reemplaza_a | bytea | YES | None
+    Tipo_Licencia | bytea | YES | None
+    Motivo_Licencia | bytea | YES | None
+    Fecha_Inicio_Licencia | date | YES | None
+    Fecha_Fin_Licencia | date | YES | None
+    Cargo | USER-DEFINED | NO | None
+    Designacion | bytea | NO | None
+    Titulos_Habilitantes | bytea | NO | None
+    Area | bytea | NO | None
+    Id_Jefe_Area | bytea | YES | None
+    Departamento | bytea | NO | None
+    Id_Jefe_Departamento | bytea | YES | None
+    Telefono | bytea | NO | None
+    Correo_abc | bytea | NO | None
+    Activo | integer | NO | 1
+    Id_Usuario | bytea | NO | None
+  Claves y restricciones:
+    fk_profes_jefea: FOREIGN KEY ("Id_Jefe_Area") REFERENCES "jefe_de_área"("ID_jefe")
+    fk_profes_jefedp: FOREIGN KEY ("Id_Jefe_Departamento") REFERENCES jefe_departamento_preceptores("ID_Jefe_D_P")
+    profesores_pkey: PRIMARY KEY ("Id_Profesores")
+======================================================================
+TABLA legacy_declaracion_jurada  (0 filas)
+  Columnas (nombre | tipo | admite NULL | valor por defecto):
+    Id_Declaracion | bytea | NO | None
+    Establecimiento_y_Distrito | bytea | NO | None
+    Cargo | bytea | NO | None
+    Hs_Catedra_T | bytea | NO | None
+    Hs_Catedra_P | bytea | NO | None
+    Hs_Catedra_S | bytea | NO | None
+    Modulos_T | bytea | NO | None
+    Modulos_P | bytea | NO | None
+    Modulos_S | bytea | NO | None
+    Horario_Lunes | bytea | YES | None
+    Horario_Martes | bytea | YES | None
+    Horario_Miercoles | bytea | YES | None
+    Horario_Jueves | bytea | YES | None
+    Horario_Viernes | bytea | YES | None
+    Horario_Sabado | bytea | YES | None
+    Conformidad_Superior | bytea | YES | None
+    Id_Profesor | bytea | YES | None
+    Id_Preceptor | bytea | YES | None
+    Id_Admin | bytea | YES | None
+  Claves y restricciones:
+    fk_decla_admin: FOREIGN KEY ("Id_Admin") REFERENCES administradores("Id_Admin")
+    fk_decla_prece: FOREIGN KEY ("Id_Preceptor") REFERENCES preceptores("Id_Preceptor")
+    fk_decla_profes: FOREIGN KEY ("Id_Profesor") REFERENCES profesores("Id_Profesores")
+    declaracion_jurada_pkey: PRIMARY KEY ("Id_Declaracion")
+======================================================================
+TABLA usuarios  (1 filas)
+  Columnas (nombre | tipo | admite NULL | valor por defecto):
+    Id_Usuarios | bytea | NO | None
+    Username | bytea | NO | None
+    password_hash | bytea | YES | None
+    Rol | USER-DEFINED | YES | None
+    auth_user_id | uuid | YES | None
+  Claves y restricciones:
+    usuarios_auth_user_id_fkey: FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+    usuarios_pkey: PRIMARY KEY ("Id_Usuarios")
