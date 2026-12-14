@@ -24,6 +24,8 @@ def local_required(name):
     return value
 
 SECRET_KEY = local_required('DJANGO_SECRET_KEY')
+ENCRYPTION_KEY = local_required('ENCRYPTION_KEY')
+HMAC_KEY = local_required('HMAC_KEY')
 if os.environ.get('DB_ENGINE', 'django.db.backends.postgresql') != 'django.db.backends.postgresql':
     raise ImproperlyConfigured('Development requires PostgreSQL; use settings_test explicitly for isolated SQLite unit tests.')
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -78,7 +80,7 @@ CHANNEL_LAYERS = {
 PUSH_SETTINGS = {
     'VAPID_PRIVATE_KEY': os.environ.get('VAPID_PRIVATE_KEY', ''),
     'VAPID_PUBLIC_KEY': os.environ.get('VAPID_PUBLIC_KEY', ''),
-    'VAPID_CLAIMS': {'sub': 'mailto:admin@eestn1.edu.ar'},
+    'VAPID_CLAIMS': {'sub': 'mailto:admin@santarosa.example.invalid'},
 }
 
 # Email backend for development

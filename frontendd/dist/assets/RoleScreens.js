@@ -1,4 +1,5 @@
 import { o as createLucideIcon } from "./x-YpqqD18N.js";
+import { t as CommunicationsPanel } from "./docente-Crp9Jho8.js";
 
 const ROLE_CHOICES = [
   { id: "estudiante", label: "Estudiante" },
@@ -148,7 +149,7 @@ const DIRECTOR_FEATURES = [
     category: "Seguimiento",
     title: "Reportes",
     description: "Revisa indicadores institucionales y reportes de seguimiento.",
-    actions: ["Asistencia por curso", "Rendimiento académico general", "Estudiantes con alertas"],
+    actions: ["Asistencia por curso", "Rendimiento académico general"],
   },
   {
     id: "calendario",
@@ -156,13 +157,6 @@ const DIRECTOR_FEATURES = [
     title: "Calendario",
     description: "Consulta eventos y fechas institucionales.",
     actions: ["Ver próximos eventos", "Revisar el calendario institucional"],
-  },
-  {
-    id: "alertas",
-    category: "Seguimiento",
-    title: "Alertas",
-    description: "Da seguimiento a situaciones que requieren atención.",
-    actions: ["Consultar estudiantes con más de diez ausencias", "Revisar registros de asistencia"],
   },
   {
     id: "perfil",
@@ -346,6 +340,10 @@ const SAMPLE_STUDENTS = [
 
 const AGENDA_STORAGE_KEY = "maquetado.agenda-personal.v1";
 
+function agendaStorageKey(role) {
+  return `${AGENDA_STORAGE_KEY}.${role}`;
+}
+
 const AGENDA_TYPES = {
   anotacion: "Anotación",
   evaluacion: "Evaluación",
@@ -362,9 +360,13 @@ function crearAgendaVacia() {
   return { version: 1, titulo: "Mi agenda personal", color: "rosa", entradas: [] };
 }
 
-function leerAgenda() {
+function leerAgenda(role) {
   try {
-    const raw = window.localStorage.getItem(AGENDA_STORAGE_KEY);
+    const roleKey = agendaStorageKey(role);
+    const raw = window.localStorage.getItem(roleKey)
+      || (["director", "vicedirector", "administrador"].includes(role)
+        ? window.localStorage.getItem(AGENDA_STORAGE_KEY)
+        : null);
     if (!raw) return crearAgendaVacia();
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.entradas)) {
@@ -487,7 +489,7 @@ export function createRoleScreens(React, { MonthCalendar }) {
   }
 
   function PersonalAgenda({ role, onVolver, fechaInicial }) {
-    const [agenda, setAgenda] = React.useState(leerAgenda);
+    const [agenda, setAgenda] = React.useState(() => leerAgenda(role));
     const [fecha, setFecha] = React.useState(() => (fechaInicial ? new Date(`${fechaInicial}T12:00:00`) : new Date()));
     const [mes, setMes] = React.useState(() => {
       const base = fechaInicial ? new Date(`${fechaInicial}T12:00:00`) : new Date();
@@ -503,11 +505,11 @@ export function createRoleScreens(React, { MonthCalendar }) {
 
     React.useEffect(() => {
       try {
-        window.localStorage.setItem(AGENDA_STORAGE_KEY, JSON.stringify(agenda));
+        window.localStorage.setItem(agendaStorageKey(role), JSON.stringify(agenda));
       } catch {
         setFeedback("No se pudo guardar en este navegador.");
       }
-    }, [agenda]);
+    }, [agenda, role]);
 
     function guardar(datos, mensaje) {
       setAgenda(datos);
@@ -902,6 +904,7 @@ export function createRoleScreens(React, { MonthCalendar }) {
 
   function RoleDashboard({ role }) {
     const [selectedId, setSelectedId] = React.useState(null);
+    const [sidebarExpanded, setSidebarExpanded] = React.useState(false);
     const [month, setMonth] = React.useState(() => {
       const now = new Date();
       return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -921,12 +924,30 @@ export function createRoleScreens(React, { MonthCalendar }) {
     const [studentFilters, setStudentFilters] = React.useState({ nombre: "", apellido: "", dni: "" });
     const [agendaFecha, setAgendaFecha] = React.useState(() => dateKey(new Date()));
     const [faqOpen, setFaqOpen] = React.useState(-1);
-    const [comunicados, setComunicados] = React.useState([
-      { id: "com-1", titulo: "Inicio del ciclo lectivo", cuerpo: "Información institucional para toda la comunidad educativa.", destinatarios: "Toda la comunidad" },
-      { id: "com-2", titulo: "Reunión de equipos", cuerpo: "La próxima reunión de equipos se realizará en la institución.", destinatarios: "Personal institucional" },
+    const comunicadoRole = role === "administrador" ? "admin" : role === "vicedirector" ? "directivo" : "director";
+    const comunicadoNombre = ROLE_DATA[role]?.label || "Dirección";
+    const [comunicados, setComunicados] = React.useState(() => [
+      {
+        id: "com-1",
+        titulo: "Inicio del ciclo lectivo",
+        cuerpo: "Información institucional para toda la comunidad educativa.",
+        nombreCreador: comunicadoNombre,
+        rolCreador: comunicadoRole,
+        fecha: new Date().toISOString(),
+        tipoDestinatario: ["todos"],
+        cursosSeleccionados: [],
+      },
+      {
+        id: "com-2",
+        titulo: "Reunión de equipos",
+        cuerpo: "La próxima reunión de equipos se realizará en la institución.",
+        nombreCreador: "Equipo de Dirección",
+        rolCreador: "director",
+        fecha: new Date().toISOString(),
+        tipoDestinatario: ["docentes"],
+        cursosSeleccionados: [],
+      },
     ]);
-    const [comunicadoForm, setComunicadoForm] = React.useState({ titulo: "", cuerpo: "", destinatarios: "Toda la comunidad" });
-    const [mostrarComunicadoForm, setMostrarComunicadoForm] = React.useState(false);
     const [cursos, setCursos] = React.useState([
       { id: "curso-1", nombre: "1.º 1.ª", orientacion: "Ciclo básico", turno: "Mañana" },
       { id: "curso-2", nombre: "2.º 2.ª", orientacion: "Ciclo básico", turno: "Mañana" },
@@ -1230,9 +1251,9 @@ export function createRoleScreens(React, { MonthCalendar }) {
 
     function renderHomeIndicadores() {
       const indicadores = [
-        { id: "asistencia", label: "Asistencia promedio", valor: "92%", nota: "Últimos 30 días" },
         { id: "rendimiento", label: "Rendimiento general", valor: "7,8", nota: "Promedio institucional" },
-        { id: "alertas", label: "Estudiantes con alertas", valor: "14", nota: "Requieren seguimiento" },
+        { id: "cursos", label: "Cursos activos", valor: "12", nota: "En la institución" },
+        { id: "asistencia-hoy", label: "Asistencia de hoy", valor: "88%", nota: "Sobre el total de estudiantes" },
       ];
 
       return h("section", { className: "mq-tarjeta", key: "home-indicadores" }, [
@@ -1263,9 +1284,8 @@ export function createRoleScreens(React, { MonthCalendar }) {
 
     function renderReports() {
       const tarjetas = [
-        { id: "asistencia", label: "Asistencia promedio", valor: "92%", nota: "Últimos 30 días", trend: "+2,4 pts", tono: "verde", Icon: ROLE_ICONS.check },
         { id: "rendimiento", label: "Rendimiento general", valor: "7,8", nota: "Promedio institucional", trend: "+0,3", tono: "violeta", Icon: ROLE_ICONS.academic },
-        { id: "alertas", label: "Estudiantes con alertas", valor: "14", nota: "Requieren seguimiento", trend: "-3 este mes", tono: "rosa", Icon: ROLE_ICONS.alerts },
+        { id: "cursos", label: "Cursos activos", valor: "12", nota: "En la institución", trend: "3 niveles", tono: "rosa", Icon: ROLE_ICONS.school },
         { id: "hoy", label: "Asistencia de hoy", valor: "88%", nota: "Sobre el total de estudiantes", trend: "En curso", tono: "durazno", Icon: ROLE_ICONS.calendar },
       ];
       const cursos = [
@@ -1462,39 +1482,23 @@ export function createRoleScreens(React, { MonthCalendar }) {
     }
 
     function renderComunicados() {
-      function guardarComunicado(event) {
-        event.preventDefault();
-        const titulo = comunicadoForm.titulo.trim();
-        const cuerpo = comunicadoForm.cuerpo.trim();
-        if (!titulo || !cuerpo) return;
-        setComunicados((actuales) => [{ id: `com-${Date.now()}`, ...comunicadoForm, titulo, cuerpo }, ...actuales]);
-        setComunicadoForm({ titulo: "", cuerpo: "", destinatarios: "Toda la comunidad" });
-        setMostrarComunicadoForm(false);
-      }
-      return h("section", { className: "mq-role-functional mq-panel", key: "comunicados-panel" }, [
-        h("div", { className: "mq-role-functional-head mq-cabecera-floral", key: "head" }, [
-          h("div", { key: "copy" }, [
-            h("p", { className: "mq-etiqueta", key: "eyebrow" }, "Comunidad educativa"),
-            h("h1", { key: "title" }, "Comunicados"),
-            h("p", { className: "mq-role-description", key: "description" }, "Creá y consultá comunicaciones institucionales."),
-          ]),
-          h("button", { type: "button", className: "mq-role-calendar-crear", onClick: () => setMostrarComunicadoForm((actual) => !actual), key: "new" }, [
-            h(ROLE_ICONS.plus, { size: 16, "aria-hidden": "true", key: "icon" }),
-            mostrarComunicadoForm ? "Cerrar" : "Nuevo comunicado",
-          ]),
+      const cursosComunicados = [
+        { id: "curso-1", año: 1, division: "1.ª" },
+        { id: "curso-2", año: 2, division: "2.ª" },
+        { id: "curso-3", año: 6, division: "5.ª" },
+      ];
+      return h(CommunicationsPanel, {
+        key: "comunicados-panel",
+        mensajes: comunicados,
+        cursos: cursosComunicados,
+        rol: comunicadoRole,
+        nombre: comunicadoNombre,
+        onGuardar: (mensaje) => setComunicados((actuales) => [
+          mensaje,
+          ...actuales.filter((actual) => actual.id !== mensaje.id),
         ]),
-        mostrarComunicadoForm && h("form", { className: "mq-role-form", onSubmit: guardarComunicado, key: "form" }, [
-          h("label", { key: "title" }, ["Título", h("input", { required: true, value: comunicadoForm.titulo, onChange: (event) => setComunicadoForm({ ...comunicadoForm, titulo: event.target.value }), placeholder: "Título del comunicado" })]),
-          h("label", { key: "audience" }, ["Destinatarios", h("select", { value: comunicadoForm.destinatarios, onChange: (event) => setComunicadoForm({ ...comunicadoForm, destinatarios: event.target.value }) }, [
-            h("option", { key: "all" }, "Toda la comunidad"), h("option", { key: "staff" }, "Personal institucional"), h("option", { key: "families" }, "Estudiantes y familias"),
-          ])]),
-          h("label", { key: "body" }, ["Mensaje", h("textarea", { required: true, rows: 4, value: comunicadoForm.cuerpo, onChange: (event) => setComunicadoForm({ ...comunicadoForm, cuerpo: event.target.value }), placeholder: "Escribí el mensaje" })]),
-          h("button", { type: "submit", className: "mq-role-event-save", key: "save" }, "Publicar comunicado"),
-        ]),
-        h("div", { className: "mq-role-list", key: "list" }, comunicados.map((comunicado) => h("article", { className: "mq-role-list-card", key: comunicado.id }, [
-          h("div", { key: "copy" }, [h("strong", { key: "title" }, comunicado.titulo), h("p", { key: "body" }, comunicado.cuerpo), h("small", { key: "audience" }, comunicado.destinatarios)]),
-        ]))),
-      ]);
+        onEliminar: (id) => setComunicados((actuales) => actuales.filter((mensaje) => mensaje.id !== id)),
+      });
     }
 
     function renderStructure() {
@@ -1661,9 +1665,9 @@ export function createRoleScreens(React, { MonthCalendar }) {
     return h("div", {
       className: `mq-cuerpo mq-role-layout mq-role-layout--${role}`,
     }, [
-      h("aside", { className: "mq-barra mq-role-sidebar", key: "sidebar" }, [
-        h("nav", { "aria-label": `Navegación de ${data.label}`, key: "nav" },
-          navItems.map((item) => {
+      h("aside", { className: `mq-barra mq-role-sidebar${sidebarExpanded ? " mq-barra-expandida" : ""}`, key: "sidebar" }, [
+        h("nav", { "aria-label": `Navegación de ${data.label}`, key: "nav" }, [
+          ...navItems.map((item) => {
             const active = item.id === "mi-agenda"
               ? selectedId === "mi-agenda"
               : item.id === "inicio"
@@ -1687,7 +1691,8 @@ export function createRoleScreens(React, { MonthCalendar }) {
               }),
               h("span", { className: "mq-role-nav-label", key: "label" }, item.title),
             ]);
-          })),
+          }),
+        ]),
         h("div", { className: "mq-barra-pie mq-role-sidebar-footer", key: "footer" }, [
           h("button", {
             type: "button",
@@ -1704,6 +1709,23 @@ export function createRoleScreens(React, { MonthCalendar }) {
               key: "icon",
             }),
             h("span", { className: "mq-role-nav-label", key: "label" }, "Ayuda"),
+          ]),
+          h("button", {
+            type: "button",
+            className: "mq-role-sidebar-toggle",
+            title: sidebarExpanded ? "Contraer" : "Expandir",
+            "aria-label": sidebarExpanded ? "Contraer navegación" : "Expandir navegación",
+            "aria-expanded": sidebarExpanded,
+            onClick: () => setSidebarExpanded((expanded) => !expanded),
+            key: "toggle",
+          }, [
+            h(ROLE_ICONS.arrowRight, {
+              className: "mq-role-sidebar-toggle-icon",
+              size: 18,
+              "aria-hidden": "true",
+              key: "icon",
+            }),
+            h("span", { className: "mq-role-nav-label", key: "label" }, sidebarExpanded ? "Contraer" : "Expandir"),
           ]),
         ]),
       ]),
@@ -1799,5 +1821,5 @@ export function createRoleScreens(React, { MonthCalendar }) {
     ]);
   }
 
-  return { RoleDashboard, RoleSwitcher };
+  return { RoleDashboard, RoleSwitcher, PersonalAgenda };
 }

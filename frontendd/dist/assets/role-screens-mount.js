@@ -10,7 +10,7 @@ import { createRoleScreens } from "./RoleScreens.js";
 
 const React = idx.r();
 const ReactDOM = idx.u();
-const { RoleDashboard } = createRoleScreens(React, { MonthCalendar });
+const { RoleDashboard, PersonalAgenda } = createRoleScreens(React, { MonthCalendar });
 
 const ROLE_META = {
   director: { nombre: "Equipo de Dirección" },
@@ -18,7 +18,10 @@ const ROLE_META = {
   administrador: { nombre: "Administración" },
 };
 
-const BASE_CSS = ["/assets/elegante-DS0J2Lqw.css"];
+const BASE_CSS = [
+  "/assets/elegante-DS0J2Lqw.css",
+  "/assets/docente-Dt1i_tE6.css",
+];
 
 /* Patrón floral del maquetado (mismo que usa la bienvenida del estudiante). */
 const FLORAL =
@@ -59,6 +62,15 @@ function ensureStyles() {
     "#mq-role-view .mq-role-home-metrica-label{color:var(--mq-suave,#6b21a8);font-size:13px}",
     "#mq-role-view .mq-role-home-metrica-value{color:var(--mq-tinta,#4c1d95);font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}",
     "#mq-role-view .mq-role-home-metrica-note{grid-column:1 / -1;color:#8b7bb0;font-size:11px;margin-top:2px}",
+    "#mq-role-view .mq-role-sidebar.mq-barra-expandida{z-index:4;width:168px;margin-right:-106px;box-shadow:8px 0 24px rgba(123,44,191,.12)}",
+    "#mq-role-view .mq-role-sidebar .mq-role-sidebar-toggle{cursor:pointer}",
+    "#mq-role-view .mq-role-sidebar.mq-barra-expandida .mq-role-sidebar-toggle{justify-content:flex-start}",
+    "#mq-role-view .mq-role-sidebar-toggle-icon{flex-shrink:0;transition:transform 220ms ease}",
+    "#mq-role-view .mq-role-sidebar.mq-barra-expandida .mq-role-sidebar-toggle-icon{transform:rotate(180deg)}",
+    "#mq-personal-agenda-view{position:fixed;inset:0;z-index:2147483001;display:none;overflow-y:auto;overflow-x:hidden;background:var(--mq-fondo,#f7f3fc)}",
+    "#mq-personal-agenda-view>.mq-app{min-height:100vh;padding:clamp(16px,3vw,36px)}",
+    "#mq-personal-agenda-view .mq-personal{width:min(1400px,100%);margin:0 auto}",
+    "@media (width <= 700px){#mq-role-view .mq-role-sidebar.mq-barra-expandida{width:120px;margin-right:-72px}}",
     /* Formularios en línea (Cursos y orientaciones): la etiqueta con select
        acompaña a los input con el mismo lenguaje visual del maquetado. */
     "#mq-role-view .mq-role-inline-form label{display:grid;gap:6px;color:#6b21a8;font-size:12px;font-weight:700}",
@@ -74,6 +86,8 @@ function ensureStyles() {
 
 let container = null;
 let reactRoot = null;
+let agendaContainer = null;
+let agendaRoot = null;
 
 function ensureContainer() {
   if (container && container.isConnected) return container;
@@ -128,6 +142,82 @@ function hideRolePanel() {
   }
 }
 
+function ensureAgendaContainer() {
+  if (agendaContainer && agendaContainer.isConnected) return agendaContainer;
+  agendaContainer = document.getElementById("mq-personal-agenda-view");
+  if (!agendaContainer) {
+    agendaContainer = document.createElement("div");
+    agendaContainer.id = "mq-personal-agenda-view";
+    agendaContainer.setAttribute("role", "dialog");
+    agendaContainer.setAttribute("aria-modal", "true");
+    agendaContainer.setAttribute("aria-label", "Mi agenda personal");
+    document.body.appendChild(agendaContainer);
+  }
+  return agendaContainer;
+}
+
+function hideSharedAgenda() {
+  if (!agendaContainer) return;
+  agendaContainer.style.display = "none";
+  if (agendaRoot) agendaRoot.render(null);
+}
+
+function showSharedAgenda(role) {
+  const node = ensureAgendaContainer();
+  node.style.display = "block";
+  node.scrollTop = 0;
+  if (!agendaRoot) agendaRoot = ReactDOM.createRoot(node);
+  agendaRoot.render(
+    React.createElement(
+      "div",
+      { className: "mq-app mq-app--role" },
+      React.createElement(PersonalAgenda, {
+        role,
+        onVolver: hideSharedAgenda,
+      })
+    )
+  );
+}
+
+function activeScreenRole() {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  return {
+    "/maquetado": "estudiante",
+    "/maquetado/familias": "familia",
+    "/maquetado/preceptores": "preceptor",
+    "/maquetado/profesores": "docente",
+  }[path] || null;
+}
+
+function ensureAgendaShortcut() {
+  const role = activeScreenRole();
+  if (!role) return;
+  const nav = document.querySelector(".mq-app:not(.mq-app--role) .mq-barra:not(.mq-role-sidebar) nav");
+  if (!nav) return;
+
+  const alreadyHasAgenda = Array.from(nav.querySelectorAll("button")).some((button) => (
+    /agenda/i.test(`${button.textContent} ${button.getAttribute("aria-label") || ""}`)
+  ));
+  if (alreadyHasAgenda || nav.querySelector('[data-mq-agenda-shortcut="true"]')) return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mq-role-nav-button";
+  button.title = "Mi agenda personal";
+  button.setAttribute("aria-label", "Mi agenda personal");
+  button.setAttribute("data-mq-agenda-shortcut", "true");
+  button.innerHTML = '<svg class="mq-role-nav-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4"></path><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"></path></svg><span class="mq-role-nav-label">Mi agenda</span>';
+  button.addEventListener("click", () => showSharedAgenda(role));
+  nav.appendChild(button);
+}
+
+function installAgendaShortcut() {
+  if (!document.body) return;
+  const observer = new MutationObserver(ensureAgendaShortcut);
+  observer.observe(document.body, { childList: true, subtree: true });
+  ensureAgendaShortcut();
+}
+
 function roleFromHash() {
   const match = /^#\/?rol\/(director|vicedirector|administrador)$/.exec(window.location.hash);
   return match ? match[1] : null;
@@ -161,6 +251,11 @@ window.__mqRolePanelActive = function () {
 };
 
 window.addEventListener("hashchange", sync);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", installAgendaShortcut, { once: true });
+} else {
+  installAgendaShortcut();
+}
 
 ensureStyles();
 if (document.readyState === "loading") {
