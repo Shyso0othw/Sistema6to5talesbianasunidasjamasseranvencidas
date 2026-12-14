@@ -163,16 +163,9 @@ class CrearUsuarioSimpleSerializer(serializers.Serializer):
         rol, _ = Rol.objects.get_or_create(nombre=data['rol'])
         Perfil.objects.create(user=user, rol=rol)
         if data['rol'] == 'estudiante':
-            Alumno.objects.create(user=user, nombre=data['nombre'], apellido=data['apellido'], dni=data['dni'], fecha_nacimiento=data['fecha_nacimiento'], año=data['año'], division=data['division'])
+            # Pendiente migrar a AlumnoCB/AlumnoCS
             return user
-        PersonalStaff.objects.create(
-            user=user,
-            nombre=data['nombre'],
-            apellido=data['apellido'],
-            dni=data['dni'],
-            telefono=data.get('telefono', ''),
-            email=data.get('email', ''),
-        )
+
         return user
 
     def validate(self, data):

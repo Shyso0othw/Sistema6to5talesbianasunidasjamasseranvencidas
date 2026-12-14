@@ -350,7 +350,7 @@ class HorarioMoveView(APIView):
                     titulo = f"Horario modificado: {fuente.curso}"
                     cuerpo = f"Se ejecutó un intercambio de franjas para la materia {fuente.materia.nombre}"
                     # Notificar alumnos del curso y sus familias
-                    alumnos = Alumno.objects.filter(año=curso.año, division=curso.division)
+                    alumnos = []
                     for a in alumnos:
                         if a.user:
                             crear_y_notificar(usuario=a.user, tipo='sistema', titulo=titulo, cuerpo=cuerpo, remitente=request.user, metadata={'horario_id': fuente.id})
@@ -380,7 +380,7 @@ class HorarioMoveView(APIView):
                 try:
                     titulo = f"Horario modificado: {fuente.curso}"
                     cuerpo = f"{fuente.materia.nombre} fue movida a día {new_dia} franja #{new_franja}"
-                    alumnos = Alumno.objects.filter(año=curso.año, division=curso.division)
+                    alumnos = AlumnoCB.objects.none()
                     for a in alumnos:
                         if a.user:
                             crear_y_notificar(usuario=a.user, tipo='sistema', titulo=titulo, cuerpo=cuerpo, remitente=request.user, metadata={'horario_id': fuente.id})
@@ -401,7 +401,7 @@ class HorarioMoveView(APIView):
             try:
                 titulo = f"Horario modificado: {fuente.curso}"
                 cuerpo = f"{fuente.materia.nombre} fue movida a día {new_dia} franja #{new_franja}"
-                alumnos = Alumno.objects.filter(año=curso.año, division=curso.division)
+                alumnos = AlumnoCB.objects.none()
                 for a in alumnos:
                     if a.user:
                         crear_y_notificar(usuario=a.user, tipo='sistema', titulo=titulo, cuerpo=cuerpo, remitente=request.user, metadata={'horario_id': fuente.id})
@@ -519,7 +519,7 @@ def _notificar_horario_curso(horario, remitente, creado=False, eliminado=False):
     titulo = f"Horario {accion_str}: {horario.curso}"
     accion = 'eliminó' if eliminado else ('agregó' if creado else 'actualizó')
     cuerpo = f"Se {accion} el horario de {horario.materia.nombre} para {horario.curso}."
-    alumnos = Alumno.objects.filter(año=horario.curso.año, division=horario.curso.division)
+    alumnos = AlumnoCB.objects.none()
     familias_notificadas = set()
     for alumno in alumnos:
         if alumno.user:

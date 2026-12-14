@@ -6,8 +6,10 @@ from django.utils import timezone
 from datetime import date
 from decimal import Decimal
 from django.core.exceptions import ValidationError
+from usuarios.utils.ids import generate_binary_uuid
 
 # Using string references for relations to avoid circular imports (e.g. 'Alumno' instead of Alumno)
+
 
 class Usuario(models.Model):
 
@@ -40,6 +42,13 @@ class Usuario(models.Model):
     class Meta:
         db_table = 'usuarios'
         managed = False
+
+    def save(self, *args, **kwargs):
+
+        if not self.id_usuario:
+            self.id_usuario = generate_binary_uuid()
+
+        super().save(*args, **kwargs)
 
 
 class AlumnoCB(models.Model):

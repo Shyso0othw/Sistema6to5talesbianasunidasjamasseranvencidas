@@ -21,7 +21,7 @@ from usuarios.permissions import CanManageUsers
 from usuarios.access import PeopleScopeMixin, ScopedDetailMixin
 from usuarios.account_policy import validate_assigned_role, require_target
 
-class AlumnoListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
+class AlumnoCBListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
     queryset = AlumnoCB.objects.all()
     serializer_class = AlumnoCBSerializer
 
@@ -35,10 +35,10 @@ class AlumnoListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
         self._notificar_alumno(alumno)
 
     def _notificar_alumno(self, alumno):
-        from ..serializers import AlumnoSerializer
+        from ..serializers import AlumnoCBSerializer
         from ..ws_utils import crear_y_notificar
 
-        data = AlumnoSerializer(alumno).data
+        data = AlumnoCBSerializer(alumno).data
         payload = {'type': 'alumno.created', 'alumno': data}
 
         for rol in ('admin', 'secretario', 'director'):
@@ -50,13 +50,13 @@ class AlumnoListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
             crear_y_notificar(
                 usuario=user,
                 tipo='alumno',
-                titulo=f"Nuevo alumno: {alumno.apellido}, {alumno.nombre}",
-                cuerpo=f"{alumno.año}° {alumno.division} - DNI: {alumno.dni}",
+                titulo=f"Nuevo alumno: {alumno.persona.apellido}, {alumno.persona.nombre}",
+                cuerpo=f"{alumno.año}° {alumno.division} - DNI: {alumno.persona.dni}",
                 remitente=self.request.user if hasattr(self, 'request') and self.request.user.is_authenticated else None,
                 metadata={'alumno_id': alumno.id},
             )
 
-class AlumnoDetailView(ScopedDetailMixin, PeopleScopeMixin, generics.RetrieveUpdateDestroyAPIView):
+class AlumnoCBDetailView(ScopedDetailMixin, PeopleScopeMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = AlumnoCB.objects.all()
     serializer_class = AlumnoCBSerializer
 
@@ -66,7 +66,7 @@ class AlumnoDetailView(ScopedDetailMixin, PeopleScopeMixin, generics.RetrieveUpd
         return [permissions.IsAuthenticated()]
 
     def get_serializer_class(self):
-        return AlumnoSerializer
+        return AlumnoCBSerializer
 
 class CrearUsuarioAlumnoView(APIView):
     permission_classes = [CanManageUsers]
@@ -90,7 +90,62 @@ class CrearUsuarioAlumnoView(APIView):
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
             instance = serializer.save()
-        return Response(AlumnoCBSerializer(instance, context={'request': request}).data, status=201)
+        if isinstance(instance, AlumnoCS):
+            data = AlumnoCSSerializer(instance).data
+        else:
+            data = AlumnoCBSerializer(instance).data
+
+        return Response(data, status=201)
+
+
+
+class AlumnoCSListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
+    queryset = AlumnoCS.objects.all()
+    serializer_class = AlumnoCSSerializer
+
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [CanManageUsers()]
+        return [permissions.IsAuthenticated()]
+
+    def perform_create(self, serializer):
+        alumno = serializer.save()
+        self._notificar_alumno(alumno)
+
+    def _notificar_alumno(self, alumno):
+        from ..serializers import AlumnoCSSerializer
+        from ..ws_utils import crear_y_notificar
+
+        data = AlumnoCSSerializer(alumno).data
+        payload = {'type': 'alumno.created', 'alumno': data}
+
+        for rol in ('admin', 'secretario', 'director'):
+            notify_group(f'role_{rol}', payload)
+
+        roles_admin = Rol.objects.filter(nombre__in=['admin', 'secretario', 'secretaria', 'preceptor', 'jefe_preceptores'])
+        usuarios = User.objects.filter(perfil__rol__in=roles_admin).distinct()
+        for user in usuarios:
+            crear_y_notificar(
+                usuario=user,
+                tipo='alumno',
+                titulo=f"Nuevo alumno: {alumno.persona.apellido}, {alumno.persona.nombre}",
+                cuerpo=f"{alumno.año}° {alumno.division} - DNI: {alumno.persona.dni}",
+                remitente=self.request.user if hasattr(self, 'request') and self.request.user.is_authenticated else None,
+                metadata={'alumno_id': alumno.id},
+            )
+
+class AlumnoCSDetailView(ScopedDetailMixin, PeopleScopeMixin, generics.RetrieveUpdateDestroyAPIView):
+    queryset = AlumnoCS.objects.all()
+    serializer_class = AlumnoCSSerializer
+
+    def get_permissions(self):
+        if self.request.method in ('PATCH', 'PUT', 'DELETE'):
+            return [CanManageUsers()]
+        return [permissions.IsAuthenticated()]
+
+    def get_serializer_class(self):
+        return AlumnoCSSerializer
+
 
 class PreceptorListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
     queryset = Preceptor.objects.all().order_by(
@@ -124,8 +179,8 @@ class PreceptorListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
             crear_y_notificar(
                 usuario=user,
                 tipo='preceptor',
-                titulo=f"Nuevo preceptor: {preceptor.apellido}, {preceptor.nombre}",
-                cuerpo=f"DNI: {preceptor.dni}",
+                titulo=f"Nuevo preceptor: {preceptor.persona.apellido}, {preceptor.persona.nombre}",
+                cuerpo=f"DNI: {preceptor.persona.dni}",
                 remitente=self.request.user if hasattr(self, 'request') and self.request.user.is_authenticated else None,
 metadata={'preceptor_id': preceptor.id},
     )
@@ -185,8 +240,8 @@ class DocenteListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
             crear_y_notificar(
                 usuario=user,
                 tipo='docente',
-                titulo=f"Nuevo docente: {docente.apellido}, {docente.nombre}",
-                cuerpo=f"DNI: {docente.dni}",
+                titulo=f"Nuevo docente: {docente.persona.apellido}, {docente.persona.nombre}",
+                cuerpo=f"DNI: {docente.persona.dni}",
                 remitente=self.request.user if hasattr(self, 'request') and self.request.user.is_authenticated else None,
                 metadata={'docente_id': docente.id},
             )
@@ -243,8 +298,8 @@ class FamiliaListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
             crear_y_notificar(
                 usuario=user,
                 tipo='familia',
-                titulo=f"Nueva familia: {familia.apellido}, {familia.nombre}",
-                cuerpo=f"DNI: {familia.dni}",
+                titulo=f"Nueva familia: {familia.persona.apellido}, {familia.persona.nombre}",
+                cuerpo=f"DNI: {familia.persona.dni}",
                 remitente=self.request.user if hasattr(self, 'request') and self.request.user.is_authenticated else None,
                 metadata={'familia_id': familia.id},
             )
@@ -274,17 +329,4 @@ class CrearUsuarioFamiliaView(APIView):
             instance = serializer.save()
         return Response(FamiliaSerializer(instance, context={'request': request}).data, status=201)
 
-
-    def post(self, request, *args, **kwargs):
-        role = request.data.get('rol')
-        validate_assigned_role(request.user, role)
-        record = get_object_or_404(PersonalStaff, pk=request.data.get('personal_staff_id'))
-        if kwargs.get('pk') and str(record.pk) != str(kwargs['pk']):
-            raise serializers.ValidationError('El ID de la ruta y el registro deben coincidir.')
-        require_target(request.user, record)
-        serializer = CrearUsuarioPersonalStaffSerializer(data=request.data, context={'request': request})
-        serializer.is_valid(raise_exception=True)
-        with transaction.atomic():
-            instance = serializer.save()
-        return Response(PersonalStaffSerializer(instance, context={'request': request}).data, status=201)
 

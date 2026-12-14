@@ -17,7 +17,7 @@ django.setup()
 from django.contrib.auth.models import User
 from django.db import IntegrityError
 from usuarios.models import (
-    Rol, Perfil, Curso, Materia, Alumno, Docente, Preceptor,
+    Rol, Perfil, Curso, Materia, AlumnoCB, AlumnoCS, Docente, Preceptor,
     Familia, PersonalStaff, Nota, Asistencia, Evento, Comunicado
 )
 
