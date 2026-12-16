@@ -16,7 +16,8 @@ class AsistenciaSerializer(serializers.ModelSerializer):
         read_only_fields = ['id']
 
     def get_estudiante_nombre(self, obj):
-        return f"{obj.estudiante.apellido}, {obj.estudiante.nombre}"
+        persona = obj.matricula.estudiante.persona
+        return f"{persona.apellido}, {persona.nombre}"
 
     def validate(self, data):
         for field in ('presentes','ausentes','justificadas','injustificadas','tardes','total'):
@@ -47,5 +48,6 @@ class AsistenciaDiariaSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def get_estudiante_nombre(self, obj):
-        return f"{obj.estudiante.apellido}, {obj.estudiante.nombre}"
+        persona = obj.matricula.estudiante.persona
+        return f"{persona.apellido}, {persona.nombre}"
 

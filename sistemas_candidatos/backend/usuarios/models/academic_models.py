@@ -4,7 +4,7 @@ from django.utils import timezone
 from datetime import date
 from decimal import Decimal
 
-# Using string references for relations to avoid circular imports (e.g. 'Alumno' instead of Alumno)
+# Using string references for relations to avoid circular imports.
 class Orientacion(models.Model):
     nombre = models.CharField(max_length=255, unique=True)
     descripcion = models.TextField(blank=True, null=True)
@@ -46,7 +46,7 @@ class Materia(models.Model):
         return self.nombre
 
 class Nota(models.Model):
-    estudiante = models.ForeignKey('Alumno', on_delete=models.CASCADE, related_name='notas')
+    matricula = models.ForeignKey('Matricula', on_delete=models.CASCADE, related_name='notas')
     materia = models.ForeignKey('Materia', on_delete=models.CASCADE, related_name='notas')
     v1 = models.CharField(max_length=50, null=True, blank=True)
     n1 = models.IntegerField(null=True, blank=True)
@@ -63,10 +63,10 @@ class Nota(models.Model):
         db_table = 'nota'
         verbose_name = 'Nota'
         verbose_name_plural = 'Notas'
-        unique_together = ['estudiante', 'materia']
+        unique_together = ['matricula', 'materia']
 
     def __str__(self):
-        return f"{self.estudiante} — {self.materia}"
+        return f"{self.matricula} — {self.materia}"
 
 class Horario(models.Model):
     curso = models.ForeignKey('Curso', on_delete=models.CASCADE, related_name='horarios')

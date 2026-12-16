@@ -33,7 +33,7 @@ class AsistenciaListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         qs = academic_scope(self.request.user, Asistencia)
-        for field in ('estudiante', 'materia'):
+        for field in ('matricula', 'materia'):
             value = self.request.query_params.get(field)
             if value:
                 qs = qs.filter(**{field+'_id': value})
@@ -42,12 +42,12 @@ class AsistenciaListCreateView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         data = serializer.validated_data
         obj = serializer.instance
-        require_academic_write(self.request.user, data.get('estudiante', getattr(obj, 'estudiante', None)), data.get('materia', getattr(obj, 'materia', None)))
+        require_academic_write(self.request.user, data.get('matricula', getattr(obj, 'matricula', None)), data.get('materia', getattr(obj, 'materia', None)))
         serializer.save()
 
 class AsistenciaDetailView(ScopedDetailMixin, generics.RetrieveUpdateDestroyAPIView):
     """Obtener, actualizar o eliminar una asistencia"""
-    queryset = Asistencia.objects.select_related('estudiante', 'materia').all()
+    queryset = Asistencia.objects.select_related('matricula__estudiante__persona', 'materia').all()
     serializer_class = AsistenciaSerializer
     permission_classes = [permissions.IsAuthenticated, IsStudentOwnerOrAcademic]
 
@@ -59,7 +59,7 @@ class AsistenciaDetailView(ScopedDetailMixin, generics.RetrieveUpdateDestroyAPIV
     def perform_update(self, serializer):
         data = serializer.validated_data
         obj = serializer.instance
-        require_academic_write(self.request.user, data.get('estudiante', getattr(obj, 'estudiante', None)), data.get('materia', getattr(obj, 'materia', None)))
+        require_academic_write(self.request.user, data.get('matricula', getattr(obj, 'matricula', None)), data.get('materia', getattr(obj, 'materia', None)))
         serializer.save()
 
     def perform_destroy(self, instance):
@@ -146,7 +146,7 @@ class AsistenciaDiariaListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         qs = academic_scope(self.request.user, AsistenciaDiaria)
-        for key in ('fecha', 'estudiante'):
+        for key in ('fecha', 'matricula'):
             if self.request.query_params.get(key):
                 qs = qs.filter(**{key: self.request.query_params[key]})
         return qs.order_by('-fecha', '-pk')
@@ -157,10 +157,10 @@ class AsistenciaDiariaListCreateView(generics.ListCreateAPIView):
         serializer.validators = []
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        require_academic_write(request.user, data['estudiante'])
+        require_academic_write(request.user, data['matricula'])
         with transaction.atomic():
             obj, created = AsistenciaDiaria.objects.update_or_create(
-                estudiante=data['estudiante'], fecha=data['fecha'], defaults={'estado': data.get('estado', 'Presente')})
+                matricula=data['matricula'], fecha=data['fecha'], defaults={'estado': data.get('estado', 'Presente')})
         return Response(self.get_serializer(obj).data, status=201 if created else 200)
 
     def get_permissions(self):
@@ -180,6 +180,6 @@ class AsistenciaDiariaDetailView(ScopedDetailMixin, generics.RetrieveUpdateDestr
         return academic_scope(self.request.user, AsistenciaDiaria)
 
     def perform_update(self, serializer):
-        require_academic_write(self.request.user, serializer.validated_data.get('estudiante', serializer.instance.estudiante))
+        require_academic_write(self.request.user, serializer.validated_data.get('matricula', serializer.instance.matricula))
         serializer.save()
 

@@ -347,17 +347,7 @@ class HorarioMoveView(APIView):
 
                 # Notificar cambio de horario
                 try:
-                    titulo = f"Horario modificado: {fuente.curso}"
-                    cuerpo = f"Se ejecutó un intercambio de franjas para la materia {fuente.materia.nombre}"
-                    # Notificar alumnos del curso y sus familias
-                    alumnos = []
-                    for a in alumnos:
-                        if a.user:
-                            crear_y_notificar(usuario=a.user, tipo='sistema', titulo=titulo, cuerpo=cuerpo, remitente=request.user, metadata={'horario_id': fuente.id})
-                            # notificar familias vinculadas
-                            for fam in a.familias.all():
-                                if fam.user:
-                                    crear_y_notificar(usuario=fam.user, tipo='sistema', titulo=titulo, cuerpo=cuerpo, remitente=request.user, metadata={'horario_id': fuente.id})
+                    _notificar_horario_curso(fuente, request.user)
                 except Exception:
                     logger.exception('Error notificando cambio de horario')
 
@@ -378,15 +368,7 @@ class HorarioMoveView(APIView):
 
                 # Notificar cambio de horario
                 try:
-                    titulo = f"Horario modificado: {fuente.curso}"
-                    cuerpo = f"{fuente.materia.nombre} fue movida a día {new_dia} franja #{new_franja}"
-                    alumnos = AlumnoCB.objects.none()
-                    for a in alumnos:
-                        if a.user:
-                            crear_y_notificar(usuario=a.user, tipo='sistema', titulo=titulo, cuerpo=cuerpo, remitente=request.user, metadata={'horario_id': fuente.id})
-                            for fam in a.familias.all():
-                                if fam.user:
-                                    crear_y_notificar(usuario=fam.user, tipo='sistema', titulo=titulo, cuerpo=cuerpo, remitente=request.user, metadata={'horario_id': fuente.id})
+                    _notificar_horario_curso(fuente, request.user)
                 except Exception:
                     logger.exception('Error notificando cambio de horario')
 
@@ -399,15 +381,7 @@ class HorarioMoveView(APIView):
 
             # Notificar cambio de horario
             try:
-                titulo = f"Horario modificado: {fuente.curso}"
-                cuerpo = f"{fuente.materia.nombre} fue movida a día {new_dia} franja #{new_franja}"
-                alumnos = AlumnoCB.objects.none()
-                for a in alumnos:
-                    if a.user:
-                        crear_y_notificar(usuario=a.user, tipo='sistema', titulo=titulo, cuerpo=cuerpo, remitente=request.user, metadata={'horario_id': fuente.id})
-                        for fam in a.familias.all():
-                            if fam.user:
-                                crear_y_notificar(usuario=fam.user, tipo='sistema', titulo=titulo, cuerpo=cuerpo, remitente=request.user, metadata={'horario_id': fuente.id})
+                _notificar_horario_curso(fuente, request.user)
             except Exception:
                 logger.exception('Error notifying schedule change')
 
@@ -425,21 +399,24 @@ class NotaListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         qs = academic_scope(self.request.user, Nota)
-        for field in ('estudiante', 'materia'):
+        for field in ('matricula', 'materia'):
             value = self.request.query_params.get(field)
             if value:
                 qs = qs.filter(**{field+'_id': value})
+        student_id = self.request.query_params.get('estudiante_id')
+        if student_id:
+            qs = qs.filter(matricula__estudiante_id=student_id)
         return qs.order_by('pk')
 
     def perform_create(self, serializer):
         data = serializer.validated_data
         obj = serializer.instance
-        require_academic_write(self.request.user, data.get('estudiante', getattr(obj, 'estudiante', None)), data.get('materia', getattr(obj, 'materia', None)))
+        require_academic_write(self.request.user, data.get('matricula', getattr(obj, 'matricula', None)), data.get('materia', getattr(obj, 'materia', None)))
         serializer.save()
 
 class NotaDetailView(ScopedDetailMixin, generics.RetrieveUpdateDestroyAPIView):
     """Obtener, actualizar o eliminar una nota"""
-    queryset = Nota.objects.select_related('estudiante', 'materia').all()
+    queryset = Nota.objects.select_related('matricula__estudiante__persona', 'materia').all()
     serializer_class = NotaSerializer
     permission_classes = [permissions.IsAuthenticated, IsStudentOwnerOrAcademic]
 
@@ -451,7 +428,7 @@ class NotaDetailView(ScopedDetailMixin, generics.RetrieveUpdateDestroyAPIView):
     def perform_update(self, serializer):
         data = serializer.validated_data
         obj = serializer.instance
-        require_academic_write(self.request.user, data.get('estudiante', getattr(obj, 'estudiante', None)), data.get('materia', getattr(obj, 'materia', None)))
+        require_academic_write(self.request.user, data.get('matricula', getattr(obj, 'matricula', None)), data.get('materia', getattr(obj, 'materia', None)))
         serializer.save()
 
     def perform_destroy(self, instance):
@@ -469,17 +446,19 @@ class BoletinView(APIView):
 
         qs = visible_students(user)
         target = request.query_params.get('estudiante_id')
-        alumno = get_object_or_404(qs, pk=target) if target else qs.filter(Q(user=user) | Q(familias__user=user)).first()
-        if not alumno:
+        student = get_object_or_404(qs, pk=target) if target else qs.filter(
+            Q(persona__cuenta__user=user) | Q(familias__persona__cuenta__user=user)
+        ).first()
+        if not student:
             raise PermissionDenied('Seleccione un alumno autorizado.')
 
-        try:
-            curso = Curso.objects.get(año=alumno.año, division=alumno.division)
-        except Curso.DoesNotExist:
-            return Response({'error': 'Curso no encontrado para el estudiante'}, status=404)
+        matricula = student.matriculas.filter(estado='activa').select_related('curso').order_by('-anio_lectivo').first()
+        if not matricula:
+            return Response({'error': 'El estudiante no tiene una matrícula activa.'}, status=404)
+        curso = matricula.curso
 
         materias = Materia.objects.filter(curso=curso).order_by('nombre')
-        notas = Nota.objects.filter(estudiante=alumno)
+        notas = Nota.objects.filter(matricula=matricula)
         notas_map = {n.materia_id: n for n in notas}
 
         result = []
@@ -487,7 +466,7 @@ class BoletinView(APIView):
             nota = notas_map.get(materia.id)
             from usuarios.models import Asistencia
             inasistencias = Asistencia.objects.filter(
-                estudiante=alumno,
+                matricula=matricula,
                 materia=materia
             ).aggregate(total=models.Sum('ausentes'))['total'] or 0
 
@@ -496,8 +475,9 @@ class BoletinView(APIView):
                 'materia_id': materia.id,
                 'materia_nombre': materia.nombre,
                 'materia': materia.id,
-                'estudiante': alumno.id,
-                'estudiante_nombre': f"{alumno.apellido}, {alumno.nombre}",
+                'estudiante': student.id,
+                'matricula': matricula.id,
+                'estudiante_nombre': f"{student.persona.apellido}, {student.persona.nombre}",
                 'v1': nota.v1 if nota else None,
                 'n1': nota.n1 if nota else None,
                 'vi1': nota.vi1 if nota else None,
@@ -519,27 +499,34 @@ def _notificar_horario_curso(horario, remitente, creado=False, eliminado=False):
     titulo = f"Horario {accion_str}: {horario.curso}"
     accion = 'eliminó' if eliminado else ('agregó' if creado else 'actualizó')
     cuerpo = f"Se {accion} el horario de {horario.materia.nombre} para {horario.curso}."
-    alumnos = AlumnoCB.objects.none()
+    students = Estudiante.objects.filter(
+        matriculas__curso=horario.curso,
+        matriculas__estado='activa',
+    ).select_related('persona__cuenta__user').prefetch_related(
+        'familias__persona__cuenta__user',
+    ).distinct()
     familias_notificadas = set()
-    for alumno in alumnos:
-        if alumno.user:
+    for student in students:
+        account = getattr(getattr(student.persona, 'cuenta', None), 'user', None)
+        if account:
             crear_y_notificar(
-                usuario=alumno.user,
+                usuario=account,
                 tipo='sistema',
                 titulo=titulo,
                 cuerpo=cuerpo,
                 remitente=remitente,
                 metadata={'horario_id': horario.id},
             )
-        for familia in alumno.familias.all():
-            if familia.user and familia.user.id not in familias_notificadas:
+        for familia in student.familias.select_related('persona__cuenta__user').all():
+            account = getattr(getattr(familia.persona, 'cuenta', None), 'user', None)
+            if account and account.id not in familias_notificadas:
                 crear_y_notificar(
-                    usuario=familia.user,
+                    usuario=account,
                     tipo='sistema',
                     titulo=titulo,
                     cuerpo=cuerpo,
                     remitente=remitente,
                     metadata={'horario_id': horario.id},
                 )
-                familias_notificadas.add(familia.user.id)
+                familias_notificadas.add(account.id)
 

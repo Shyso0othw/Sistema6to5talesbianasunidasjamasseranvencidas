@@ -2,7 +2,14 @@ from urllib import request
 
 from rest_framework import permissions
 from django.contrib.auth.models import User
-from .models import AlumnoCB, AlumnoCS
+from .models import AlumnoCB, AlumnoCS, Cuenta, Estudiante, Matricula
+
+
+def _is_person_owner(persona, user):
+    try:
+        return persona.cuenta.user_id == user.id
+    except Cuenta.DoesNotExist:
+        return False
 
 
 def get_user_roles(user):
@@ -157,24 +164,18 @@ class IsOwnerOrAdmin(permissions.BasePermission):
         user_roles = get_user_roles(request.user)
         if 'admin' in user_roles or 'secretario' in user_roles:
             return True
-        if hasattr(obj, 'user') and isinstance(
-            obj,
-            (AlumnoCB, AlumnoCS)
-        ):
-            return obj.user == request.user
+        if isinstance(obj, (AlumnoCB, AlumnoCS)):
+            return _is_person_owner(obj.persona, request.user)
         if hasattr(obj, 'creado_por') and obj.creado_por == request.user:
             return True
         if hasattr(obj, 'remitente') and obj.remitente == request.user:
             return True
-        # Para objetos vinculados a Alumno (notas, asistencias, boletín)
-        if hasattr(obj, 'estudiante'):
-            try:
-                return obj.estudiante.user == request.user
-            except Exception:
-                pass
-        # Para objetos que son el propio Alumno
-        if hasattr(obj, 'user') and isinstance(obj, Alumno):
-            return obj.user == request.user
+        if isinstance(obj, Estudiante):
+            return _is_person_owner(obj.persona, request.user)
+        if isinstance(obj, Matricula):
+            return _is_person_owner(obj.estudiante.persona, request.user)
+        if hasattr(obj, 'matricula'):
+            return _is_person_owner(obj.matricula.estudiante.persona, request.user)
         return False
 
 
@@ -189,15 +190,10 @@ class IsStudentOwnerOrAcademic(permissions.BasePermission):
 
         from .access import academic_scope, visible_students
 
-        if isinstance(
-            obj,
-            (AlumnoCB, AlumnoCS)
-        ):
+        if isinstance(obj, (AlumnoCB, AlumnoCS)):
             return visible_students(
                 request.user
-            ).filter(
-                pk=obj.pk
-            ).exists()
+            ).filter(persona_id=obj.persona_id).exists()
 
         return academic_scope(
             request.user,

@@ -99,19 +99,32 @@ class LoginView(APIView):
                 'mensaje': 'Login exitoso'
             }
 
-            # Si es un alumno, agregar información adicional
-            try:
-                alumno = user.alumno
-                response_data.update({
-                    'is_alumno': True,
-                    'alumno_id': alumno.id,
-                    'apellido': alumno.apellido,
-                    'dni': alumno.dni,
-                    'año': alumno.año,
-                    'division': alumno.division,
-                    'email': alumno.email,
-                })
-            except:
+            if 'estudiante' in roles:
+                # Student details come from the shared person/enrollment records.
+                persona = Persona.objects.filter(cuenta__user=user).first()
+                estudiante = (
+                    Estudiante.objects.filter(persona=persona).first()
+                    if persona else None
+                )
+                if estudiante:
+                    matricula = (
+                        estudiante.matriculas.filter(estado='activa')
+                        .select_related('curso')
+                        .order_by('-anio_lectivo')
+                        .first()
+                    )
+                    response_data.update({
+                        'is_alumno': True,
+                        'alumno_id': estudiante.pk,
+                        'apellido': persona.apellido,
+                        'dni': persona.dni,
+                        'año': matricula.curso.año if matricula else None,
+                        'division': matricula.curso.division if matricula else None,
+                        'email': persona.correo,
+                    })
+                else:
+                    response_data['is_alumno'] = False
+            else:
                 response_data['is_alumno'] = False
 
             return Response(response_data, status=status.HTTP_200_OK)

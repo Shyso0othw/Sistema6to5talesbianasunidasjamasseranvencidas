@@ -435,7 +435,7 @@ class DashboardStatsView(APIView):
         today = timezone.now().date()
         first_of_month = today.replace(day=1)
 
-        total_alumnos = Alumno.objects.count()
+        total_alumnos = Estudiante.objects.count()
         total_profesores = Docente.objects.count()
         total_preceptores = Preceptor.objects.count()
         total_familias = Familia.objects.count()
@@ -463,7 +463,7 @@ class DashboardStatsView(APIView):
         total_presentes = daily.filter(estado='Presente').count()
         asistencia_hoy_pct = round(total_presentes / total_asistencias * 100) if total_asistencias else 0
         # Alertas
-        alertas_count = academic_scope(request.user, Asistencia).filter(ausentes__gt=10).values('estudiante').distinct().count()
+        alertas_count = academic_scope(request.user, Asistencia).filter(ausentes__gt=10).values('matricula__estudiante').distinct().count()
 
         # Actividad reciente (últimos comunicados y eventos)
         actividad_reciente = []
@@ -512,7 +512,7 @@ class DashboardStatsView(APIView):
 
         # Carreras stats
         carreras_stats = {}
-        alumnos_all = Alumno.objects.all()
+        students_all = Estudiante.objects.prefetch_related('matriculas__curso')
         cursos_all = Curso.objects.all()
 
         # Mapear año-división a carrera
@@ -526,12 +526,20 @@ class DashboardStatsView(APIView):
                 carrera = c.carrera or 'Sin Especificar'
             curso_carrera_map[f"{c.año}-{c.division}"] = carrera
 
-        for a in alumnos_all:
-            key = f"{a.año}-{a.division}"
+        for student in students_all:
+            enrollments = [
+                matricula for matricula in student.matriculas.all()
+                if matricula.estado == 'activa'
+            ]
+            if not enrollments:
+                continue
+            matricula = max(enrollments, key=lambda item: item.anio_lectivo)
+            course = matricula.curso
+            key = f"{course.año}-{course.division}"
             if key in curso_carrera_map:
                 carrera = curso_carrera_map[key]
             else:
-                if a.año <= 3:
+                if course.año <= 3:
                     carrera = 'Ciclo Básico'
                 else:
                     carrera = 'Sin Especificar'

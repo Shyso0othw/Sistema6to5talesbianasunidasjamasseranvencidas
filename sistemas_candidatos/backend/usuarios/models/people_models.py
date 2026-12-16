@@ -8,61 +8,76 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from usuarios.utils.ids import generate_binary_uuid
 
-# Using string references for relations to avoid circular imports (e.g. 'Alumno' instead of Alumno)
+# Using string references for relations to avoid circular imports.
 
-class Alumno(models.Model):
-    nombre = models.CharField(max_length=100)
-    apellido = models.CharField(max_length=100)
-    dni = models.CharField(max_length=20, unique=True)
-    fecha_nacimiento = models.DateField()
-    año = models.IntegerField()
-    division = models.CharField(max_length=10)
-    email = models.EmailField(blank=True)
-    observaciones = models.TextField(blank=True)
+class Estudiante(models.Model):
+    persona = models.OneToOneField(
+        'Persona',
+        on_delete=models.PROTECT,
+        related_name='estudiante',
+    )
+    familias = models.ManyToManyField(
+        'Familia',
+        blank=True,
+        related_name='estudiantes',
+    )
     fecha_creacion = models.DateTimeField(auto_now_add=True)
-    user = models.OneToOneField(
-        User,
-        on_delete=models.CASCADE,
-        null=True,
-        blank=True,
-        related_name='alumno',
-    )
-    identidad_genero = models.CharField(max_length=20, blank=True)
-    localidad = models.CharField(max_length=100, blank=True)
-    lugar_nacimiento = models.CharField(max_length=100, blank=True)
-    nacionalidad = models.CharField(max_length=50, blank=True, default='Argentina')
-    partido = models.CharField(max_length=100, blank=True)
-    sexo = models.CharField(max_length=20, blank=True)
-    alergias = models.TextField(blank=True)
-    contacto_emergencia_nombre = models.CharField(max_length=100, blank=True)
-    contacto_emergencia_telefono = models.CharField(max_length=53, blank=True)
-    enfermedades_preexistentes = models.TextField(blank=True)
-    factor_rh = models.CharField(max_length=10, blank=True)
-    grupo_sanguineo = models.CharField(max_length=10, blank=True)
-    medicacion = models.TextField(blank=True)
-    numero_afiliado = models.CharField(max_length=50, blank=True)
-    obra_social = models.CharField(max_length=100, blank=True)
-    observaciones_salud = models.TextField(blank=True)
-    cuil = models.CharField(max_length=20, blank=True)
-    grupo = models.CharField(
-        max_length=1,
-        blank=True,
-        default='A',
-        choices=[('A', 'A'), ('B', 'B')],
-    )
-    calle = models.CharField(max_length=100, blank=True, null=True)
-    entre_calles = models.CharField(max_length=100, blank=True, null=True)
-    letra_edificio = models.CharField(max_length=10, blank=True, null=True)
-    letra_ph = models.CharField(max_length=10, blank=True, null=True)
-    municipio = models.CharField(max_length=100, blank=True, null=True)
-    numero_calle = models.CharField(max_length=20, blank=True, null=True)
-    piso = models.CharField(max_length=20, blank=True, null=True)
-    telefonos_tutores = models.JSONField(blank=True, default=list)
-    tipo_vivienda = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
-        db_table = 'alumno'
-        verbose_name_plural = 'Alumnos'
+        db_table = 'estudiante'
+        verbose_name = 'Estudiante'
+        verbose_name_plural = 'Estudiantes'
+
+    def __str__(self):
+        return str(self.persona)
+
+
+class Matricula(models.Model):
+    ESTADOS = [
+        ('activa', 'Activa'),
+        ('finalizada', 'Finalizada'),
+        ('anulada', 'Anulada'),
+    ]
+
+    estudiante = models.ForeignKey(
+        Estudiante,
+        on_delete=models.PROTECT,
+        related_name='matriculas',
+    )
+    curso = models.ForeignKey(
+        'Curso',
+        on_delete=models.PROTECT,
+        related_name='matriculas',
+    )
+    anio_lectivo = models.PositiveSmallIntegerField()
+    grupo = models.CharField(max_length=30, blank=True)
+    fecha_inicio = models.DateField(null=True, blank=True)
+    fecha_fin = models.DateField(null=True, blank=True)
+    estado = models.CharField(max_length=20, choices=ESTADOS, default='activa')
+
+    class Meta:
+        db_table = 'matricula'
+        constraints = [
+            models.UniqueConstraint(
+                fields=('estudiante', 'curso', 'anio_lectivo'),
+                name='uniq_matricula_estudiante_curso_anio',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=('curso', 'anio_lectivo', 'estado')),
+        ]
+        ordering = ('-anio_lectivo', 'curso__año', 'curso__division')
+
+    @property
+    def ciclo(self):
+        return 'basico' if self.curso.año <= 3 else 'superior'
+
+    def clean(self):
+        if self.fecha_inicio and self.fecha_fin and self.fecha_fin < self.fecha_inicio:
+            raise ValidationError({'fecha_fin': 'No puede ser anterior a la fecha de inicio.'})
+
+    def __str__(self):
+        return f'{self.estudiante} — {self.curso} ({self.anio_lectivo})'
 
 
 class Usuario(models.Model):
@@ -721,17 +736,59 @@ class Familia(models.Model):
 
     def __str__(self):
         return str(self.persona)
-    
 
 
-    @property
-    def datos(self):
-        """El contenido descifrado, como diccionario."""
-        return json.loads(self.contenido) if self.contenido else {}
+class PersonalStaff(models.Model):
+    nombre = models.CharField(max_length=100)
+    apellido = models.CharField(max_length=100)
+    dni = models.CharField(max_length=20, unique=True)
+    telefono = models.CharField(max_length=53, blank=True)
+    email = models.EmailField(blank=True)
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='personal_staff',
+        null=True,
+        blank=True,
+    )
+    cargo = models.CharField(max_length=100, blank=True)
+    cargo_al_ingresar = models.CharField(max_length=100, blank=True)
+    codigo_asi = models.CharField(max_length=50, blank=True)
+    codigo_esp = models.CharField(max_length=50, blank=True)
+    cuil = models.CharField(max_length=20, blank=True)
+    email_abc = models.EmailField(blank=True)
+    estado = models.CharField(max_length=30, blank=True)
+    estado_civil = models.CharField(max_length=30, blank=True)
+    fecha_fin_licencia = models.DateField(null=True, blank=True)
+    fecha_ingreso = models.DateField(null=True, blank=True)
+    fecha_inicio_licencia = models.DateField(null=True, blank=True)
+    fecha_nacimiento = models.DateField(null=True, blank=True)
+    localidad = models.CharField(max_length=100, blank=True)
+    lugar_nacimiento = models.CharField(max_length=100, blank=True)
+    motivo_licencia = models.TextField(blank=True)
+    nacionalidad = models.CharField(max_length=50, blank=True, default='Argentina')
+    partido = models.CharField(max_length=100, blank=True)
+    reemplaza_a = models.CharField(max_length=100, blank=True)
+    sexo = models.CharField(max_length=20, blank=True)
+    situacion_revista = models.CharField(max_length=50, blank=True)
+    tipo_licencia = models.CharField(max_length=50, blank=True)
+    tipo_listado = models.CharField(max_length=50, blank=True)
+    tipo_listado_al_ingresar = models.CharField(max_length=50, blank=True)
+    titulos_habilitantes = models.TextField(blank=True)
+    calle = models.CharField(max_length=100, blank=True, null=True)
+    entre_calles = models.CharField(max_length=100, blank=True, null=True)
+    letra_edificio = models.CharField(max_length=10, blank=True, null=True)
+    letra_ph = models.CharField(max_length=10, blank=True, null=True)
+    municipio = models.CharField(max_length=100, blank=True, null=True)
+    numero_calle = models.CharField(max_length=20, blank=True, null=True)
+    piso = models.CharField(max_length=20, blank=True, null=True)
+    tipo_vivienda = models.CharField(max_length=50, blank=True, null=True)
+    identidad_genero = models.CharField(max_length=20, blank=True)
 
-    @datos.setter
-    def datos(self, valor):
-        self.contenido = json.dumps(valor, ensure_ascii=False)
+    class Meta:
+        db_table = 'personal_staff'
+        verbose_name_plural = 'Personal Staff'
 
     def __str__(self):
-        return f"DDJJ {self.ciclo_lectivo} — {self.persona}"
+        return f'{self.apellido}, {self.nombre}'

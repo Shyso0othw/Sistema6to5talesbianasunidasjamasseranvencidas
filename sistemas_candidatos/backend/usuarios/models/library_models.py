@@ -4,7 +4,7 @@ from django.utils import timezone
 from datetime import date
 from decimal import Decimal
 
-# Using string references for relations to avoid circular imports (e.g. 'Alumno' instead of Alumno)
+# Using string references for relations to avoid circular imports.
 class Libro(models.Model):
     titulo = models.CharField(max_length=255)
     autor = models.CharField(max_length=255)

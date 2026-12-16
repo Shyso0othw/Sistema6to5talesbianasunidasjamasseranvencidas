@@ -142,15 +142,16 @@ class NotaSerializer(serializers.ModelSerializer):
         read_only_fields = ['id']
 
     def get_estudiante_nombre(self, obj):
-        return f"{obj.estudiante.apellido}, {obj.estudiante.nombre}"
+        persona = obj.matricula.estudiante.persona
+        return f"{persona.apellido}, {persona.nombre}"
 
     def validate(self, data):
         for key in ('n1','n2','vi1','i1','dic','feb','mar','nota_final'):
             if data.get(key) is not None and not 1 <= data[key] <= 10:
                 raise serializers.ValidationError({key: 'La calificación debe estar entre 1 y 10.'})
-        student = data.get('estudiante', getattr(self.instance, 'estudiante', None))
+        matricula = data.get('matricula', getattr(self.instance, 'matricula', None))
         subject = data.get('materia', getattr(self.instance, 'materia', None))
-        if student and subject and (not subject.curso or subject.curso.año != student.año or subject.curso.division != student.division):
-            raise serializers.ValidationError('Alumno y materia deben pertenecer al mismo curso.')
+        if matricula and subject and subject.curso_id != matricula.curso_id:
+            raise serializers.ValidationError('La matrícula y la materia deben pertenecer al mismo curso.')
         return data
 

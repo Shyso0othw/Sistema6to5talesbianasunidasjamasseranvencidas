@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models import Rol, Perfil, Evento, AlumnoCS, AlumnoCB, Docente, Preceptor, Familia 
+from .models import (
+    Rol, Perfil, Evento, AlumnoCS, AlumnoCB, Docente, Preceptor, Familia,
+    Estudiante, Matricula,
+)
 
 
 @admin.register(Rol)
@@ -120,3 +123,16 @@ class FamiliaAdmin(admin.ModelAdmin):
         'persona__nombre',
         'persona__apellido',
     )
+
+
+@admin.register(Estudiante)
+class EstudianteAdmin(admin.ModelAdmin):
+    list_display = ('persona', 'fecha_creacion')
+    search_fields = ('persona__nombre', 'persona__apellido', 'persona__dni')
+
+
+@admin.register(Matricula)
+class MatriculaAdmin(admin.ModelAdmin):
+    list_display = ('estudiante', 'curso', 'anio_lectivo', 'grupo', 'estado')
+    list_filter = ('anio_lectivo', 'estado', 'curso')
+    search_fields = ('estudiante__persona__nombre', 'estudiante__persona__apellido')

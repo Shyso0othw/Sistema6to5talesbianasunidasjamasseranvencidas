@@ -4,7 +4,7 @@ from django.utils import timezone
 from datetime import date
 from decimal import Decimal
 
-# Using string references for relations to avoid circular imports (e.g. 'Alumno' instead of Alumno)
+# Using string references for relations to avoid circular imports.
 class AsistenciaPersonal(models.Model):
     CARGO_CHOICES = [
         ('Profesor', 'Profesor'), ('Preceptor', 'Preceptor'), ('Auxiliar', 'Auxiliar'),
@@ -37,7 +37,7 @@ class AsistenciaPersonal(models.Model):
         return f"{self.apellido}, {self.nombre} — {self.cargo}"
 
 class Asistencia(models.Model):
-    estudiante = models.ForeignKey('Alumno', on_delete=models.CASCADE, related_name='asistencias')
+    matricula = models.ForeignKey('Matricula', on_delete=models.CASCADE, related_name='asistencias')
     materia = models.ForeignKey('Materia', on_delete=models.CASCADE, related_name='asistencias')
     presentes = models.IntegerField(default=0)
     ausentes = models.IntegerField(default=0)
@@ -50,7 +50,7 @@ class Asistencia(models.Model):
         db_table = 'asistencia'
         verbose_name = 'Asistencia'
         verbose_name_plural = 'Asistencias'
-        unique_together = ['estudiante', 'materia']
+        unique_together = ['matricula', 'materia']
 
     @property
     def porcentaje(self):
@@ -59,7 +59,7 @@ class Asistencia(models.Model):
         return round((self.presentes / self.total) * 100)
 
     def __str__(self):
-        return f"{self.estudiante} — {self.materia}: {self.porcentaje}%"
+        return f"{self.matricula} — {self.materia}: {self.porcentaje}%"
 
 class AsistenciaDiaria(models.Model):
     ESTADOS = [
@@ -69,7 +69,7 @@ class AsistenciaDiaria(models.Model):
         ('Justificado', 'Justificado'),
         ('Media Falta', 'Media Falta'),
     ]
-    estudiante = models.ForeignKey('Alumno', on_delete=models.CASCADE, related_name='asistencias_diarias')
+    matricula = models.ForeignKey('Matricula', on_delete=models.CASCADE, related_name='asistencias_diarias')
     fecha = models.DateField(default=timezone.now)
     estado = models.CharField(max_length=20, choices=ESTADOS, default='Presente')
 
@@ -77,8 +77,8 @@ class AsistenciaDiaria(models.Model):
         db_table = 'asistencia_diaria'
         verbose_name = 'Asistencia Diaria'
         verbose_name_plural = 'Asistencias Diarias'
-        unique_together = ['estudiante', 'fecha']
+        unique_together = ['matricula', 'fecha']
 
     def __str__(self):
-        return f"{self.estudiante} - {self.fecha} - {self.estado}"
+        return f"{self.matricula} - {self.fecha} - {self.estado}"
 

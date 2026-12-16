@@ -21,6 +21,11 @@ from usuarios.permissions import CanManageUsers
 from usuarios.access import PeopleScopeMixin, ScopedDetailMixin
 from usuarios.account_policy import validate_assigned_role, require_target
 
+
+def _ensure_estudiante(profile):
+    return Estudiante.objects.get_or_create(persona=profile.persona)[0]
+
+
 class AlumnoCBListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
     queryset = AlumnoCB.objects.all()
     serializer_class = AlumnoCBSerializer
@@ -32,6 +37,7 @@ class AlumnoCBListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         alumno = serializer.save()
+        _ensure_estudiante(alumno)
         self._notificar_alumno(alumno)
 
     def _notificar_alumno(self, alumno):
@@ -51,9 +57,9 @@ class AlumnoCBListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
                 usuario=user,
                 tipo='alumno',
                 titulo=f"Nuevo alumno: {alumno.persona.apellido}, {alumno.persona.nombre}",
-                cuerpo=f"{alumno.año}° {alumno.division} - DNI: {alumno.persona.dni}",
+                cuerpo=f"DNI: {alumno.persona.dni}",
                 remitente=self.request.user if hasattr(self, 'request') and self.request.user.is_authenticated else None,
-                metadata={'alumno_id': alumno.id},
+                metadata={'alumno_id': alumno.pk},
             )
 
 class AlumnoCBDetailView(ScopedDetailMixin, PeopleScopeMixin, generics.RetrieveUpdateDestroyAPIView):
@@ -90,6 +96,7 @@ class CrearUsuarioAlumnoView(APIView):
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
             instance = serializer.save()
+            _ensure_estudiante(instance)
         if isinstance(instance, AlumnoCS):
             data = AlumnoCSSerializer(instance).data
         else:
@@ -110,6 +117,7 @@ class AlumnoCSListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         alumno = serializer.save()
+        _ensure_estudiante(alumno)
         self._notificar_alumno(alumno)
 
     def _notificar_alumno(self, alumno):
@@ -129,9 +137,9 @@ class AlumnoCSListCreateView(PeopleScopeMixin, generics.ListCreateAPIView):
                 usuario=user,
                 tipo='alumno',
                 titulo=f"Nuevo alumno: {alumno.persona.apellido}, {alumno.persona.nombre}",
-                cuerpo=f"{alumno.año}° {alumno.division} - DNI: {alumno.persona.dni}",
+                cuerpo=f"DNI: {alumno.persona.dni}",
                 remitente=self.request.user if hasattr(self, 'request') and self.request.user.is_authenticated else None,
-                metadata={'alumno_id': alumno.id},
+                metadata={'alumno_id': alumno.pk},
             )
 
 class AlumnoCSDetailView(ScopedDetailMixin, PeopleScopeMixin, generics.RetrieveUpdateDestroyAPIView):

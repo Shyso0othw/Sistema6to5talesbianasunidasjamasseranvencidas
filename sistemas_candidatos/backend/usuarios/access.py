@@ -4,7 +4,7 @@ import re
 from django.db.models import Q
 from django.conf import settings
 from rest_framework.exceptions import PermissionDenied
-from usuarios.models import AlumnoCB, AlumnoCS , Curso, Docente, Familia
+from usuarios.models import AlumnoCB, AlumnoCS, Cuenta, Curso, Docente, Estudiante
 from usuarios.permissions import get_user_roles
 
 ADMIN_ROLES = {'admin','director','vicedirector','secretario'}
@@ -48,36 +48,71 @@ def course_ids(user):
     return ids
 
 def assigned_students(user):
-    return AlumnoCB.objects.none()
+    if not active(user):
+        return Estudiante.objects.none()
+    if administrative(user):
+        return Estudiante.objects.all()
+    ids = course_ids(user)
+    if not ids:
+        return Estudiante.objects.none()
+    return Estudiante.objects.filter(matriculas__curso_id__in=ids).distinct()
 
 def visible_students(user):
-    return AlumnoCB.objects.none()
+    if not active(user):
+        return Estudiante.objects.none()
+    if administrative(user):
+        return Estudiante.objects.all()
+    return Estudiante.objects.filter(
+        Q(persona__cuenta__user=user) | Q(familias__persona__cuenta__user=user)
+    ).distinct()
 
 def academic_scope(user, model):
-    qs = model.objects.filter(estudiante__in=visible_students(user))
+    qs = model.objects.filter(matricula__estudiante__in=visible_students(user))
     if not administrative(user) and get_user_roles(user) & {'profesor','jefe_area','jefe_departamento'}:
-        own = Q(estudiante__user=user) | Q(estudiante__familias__user=user)
+        own = (
+            Q(matricula__estudiante__persona__cuenta__user=user)
+            | Q(matricula__estudiante__familias__persona__cuenta__user=user)
+        )
         if any(f.name == 'materia' for f in model._meta.fields):
             qs = qs.filter(own | Q(materia__docentes__user=user)).distinct()
     return qs
 
 def can_read_health(user, student):
-    return active(user) and (user.is_superuser or student.user_id == user.id or
-        student.familias.filter(user=user).exists() or bool(get_user_roles(user) & {'admin','director','secretario','eoe'}))
+    if not active(user):
+        return False
+    persona = getattr(student, 'persona', None)
+    if persona is None and hasattr(student, 'estudiante'):
+        persona = student.estudiante.persona
+    if user.is_superuser or bool(get_user_roles(user) & {'admin','director','secretario','eoe'}):
+        return True
+    try:
+        account = persona.cuenta if persona else None
+    except Cuenta.DoesNotExist:
+        account = None
+    return bool(
+        persona
+        and (
+            (account and account.user_id == user.id)
+            or Estudiante.objects.filter(
+                persona=persona,
+                familias__persona__cuenta__user=user,
+            ).exists()
+        )
+    )
 
-def require_academic_write(user, student, subject=None):
+def require_academic_write(user, matricula, subject=None):
     roles = get_user_roles(user)
     if not administrative(user):
         if not roles & {'profesor','preceptor','jefe_preceptores','jefe_area','jefe_departamento'}:
             raise PermissionDenied('No autorizado para modificar datos académicos.')
-        if not assigned_students(user).filter(pk=student.pk).exists():
+        if not assigned_students(user).filter(pk=matricula.estudiante_id).exists():
             raise PermissionDenied('El alumno no pertenece a sus cursos asignados.')
         if subject and roles & {'profesor','jefe_area','jefe_departamento'} and not roles & {'preceptor','jefe_preceptores'}:
             if not subject.docentes.filter(user=user).exists():
                 raise PermissionDenied('La materia no está asignada al docente.')
-    if subject and (not subject.curso or subject.curso.año != student.año or subject.curso.division.casefold() != student.division.casefold()):
+    if subject and subject.curso_id != matricula.curso_id:
         from rest_framework.exceptions import ValidationError
-        raise ValidationError('La materia y el alumno deben pertenecer al mismo curso.')
+        raise ValidationError('La materia y la matrícula deben pertenecer al mismo curso.')
 
 def audit_change(user, action, obj):
     logging.getLogger('usuarios.audit').info('actor=%s action=%s model=%s object=%s',
@@ -97,7 +132,12 @@ def visible_courses(user):
     if administrative(user) or get_user_roles(user) & {'eoe', 'ematp', 'auxiliar', 'bibliotecario'}:
         return Curso.objects.all()
     query = Q(pk__in=course_ids(user))
-    for year, division in visible_students(user).values_list('año', 'division').distinct():
+    for year, division in visible_students(user).values_list(
+        'matriculas__curso__año',
+        'matriculas__curso__division',
+    ).distinct():
+        if year is None or division is None:
+            continue
         query |= Q(año=year, division__iexact=division)
     return Curso.objects.filter(query)
 
@@ -106,7 +146,7 @@ class PeopleScopeMixin:
         qs = super().get_queryset()
         user = self.request.user
         if qs.model in (AlumnoCB, AlumnoCS):
-            return qs.filter(pk__in=visible_students(user).values('pk'))
+            return qs.filter(persona_id__in=visible_students(user).values('persona_id'))
         if administrative(user):
             return qs
         return qs.filter(user=user)
